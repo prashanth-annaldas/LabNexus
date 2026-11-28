@@ -220,8 +220,8 @@ export default function LiveUtilizationPage() {
   const currentCollegeTitle = isStaff
     ? user?.collegeName || "Your College"
     : selectedCollegeId
-    ? colleges.find((c) => String(c.id) === String(selectedCollegeId))?.name || "Selected College"
-    : "All Partner Colleges";
+      ? colleges.find((c) => String(c.id) === String(selectedCollegeId))?.name || "Selected College"
+      : "All Partner Colleges";
 
   const rawEquipments = summary?.equipments || [];
   const equipmentsList = rawEquipments.filter((item) => {
@@ -242,13 +242,6 @@ export default function LiveUtilizationPage() {
       {/* Header */}
       <div className="admin-header-row">
         <div>
-          <div className="util-eyebrow-row">
-            <p className="admin-eyebrow">REAL-TIME MONITORING &amp; TELEMETRY</p>
-            <div className={`util-ws-badge ${wsConnected ? "connected" : "reconnecting"}`}>
-              <span className="util-ws-dot" />
-              <span>{wsConnected ? "WebSocket Stream: Live" : "Stream: Polling Active"}</span>
-            </div>
-          </div>
           <h1 className="admin-title">Live Equipment Utilization &amp; Status</h1>
           <p className="admin-subtitle">
             Real-time telemetry, session check-in / check-out controls, and live utilization vs. capacity metrics for {currentCollegeTitle}.
@@ -266,16 +259,6 @@ export default function LiveUtilizationPage() {
               showStatus={false}
             />
           )}
-
-          <button
-            type="button"
-            className="admin-btn-secondary"
-            onClick={fetchSummary}
-            title="Refresh Data"
-            style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
-          >
-            <FiRefreshCw size={14} /> Refresh
-          </button>
         </div>
       </div>
 

@@ -86,7 +86,7 @@ export default function SharingAgreementsPage() {
         ]);
         const ownerData = ownerRes.status === "fulfilled" ? (ownerRes.value.data?.content || ownerRes.value.data || []) : [];
         const reqData = reqRes.status === "fulfilled" ? (reqRes.value.data?.content || reqRes.value.data || []) : [];
-        
+
         // Merge without duplicates by ID
         const map = new Map();
         ownerData.forEach((item) => map.set(item.id, { ...item, direction: "INCOMING" }));
@@ -301,7 +301,6 @@ export default function SharingAgreementsPage() {
       {/* Header */}
       <div className="admin-header-row">
         <div>
-          <p className="admin-eyebrow">GOVERNANCE &amp; COLLABORATION CONTRACTS</p>
           <h1 className="admin-title">Sharing Agreements &amp; Access Requests</h1>
           <p className="admin-subtitle">
             Oversee inter-institution resource sharing contracts, approval workflows, researcher access grants, and usage-fee settlements.
@@ -655,8 +654,8 @@ export default function SharingAgreementsPage() {
                 {reviewModal.action === "approve"
                   ? "Approve Access Request"
                   : reviewModal.action === "forward"
-                  ? "Forward Access Request"
-                  : "Reject Access Request"}
+                    ? "Forward Access Request"
+                    : "Reject Access Request"}
               </h2>
               <button
                 type="button"

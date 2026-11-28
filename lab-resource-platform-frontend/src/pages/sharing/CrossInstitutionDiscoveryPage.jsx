@@ -137,7 +137,7 @@ export default function CrossInstitutionDiscoveryPage() {
     // Validate that the requested slot is not in the past
     const endDate = requestForm.requestedEndDate; // "YYYY-MM-DD"
     const [endH, endM] = (requestForm.allowedEndTime || "14:00").split(":").map(Number);
-    const slotEnd = new Date(`${endDate}T${String(endH).padStart(2,"0")}:${String(endM).padStart(2,"0")}:00`);
+    const slotEnd = new Date(`${endDate}T${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}:00`);
     if (slotEnd <= new Date()) {
       toast.error("The selected time slot has already passed. Please choose a future date/time.");
       return;
@@ -219,7 +219,6 @@ export default function CrossInstitutionDiscoveryPage() {
       {/* Header */}
       <div className="admin-header-row">
         <div>
-          <p className="admin-eyebrow">INTER-INSTITUTION COLLABORATION &amp; EXCHANGE</p>
           <h1 className="admin-title">Cross-Institution Equipment Discovery</h1>
           <p className="admin-subtitle">
             Explore advanced scientific instruments, specialized research cores, and compute facilities available across partnered universities and institutions.
@@ -349,9 +348,9 @@ export default function CrossInstitutionDiscoveryPage() {
                   const endDateStr = requestForm.requestedEndDate;
                   const slotIsPast = endDateStr
                     ? (() => {
-                        const slotEnd = new Date(`${endDateStr}T${String(eh).padStart(2,"0")}:${String(em).padStart(2,"0")}:00`);
-                        return slotEnd <= new Date();
-                      })()
+                      const slotEnd = new Date(`${endDateStr}T${String(eh).padStart(2, "0")}:${String(em).padStart(2, "0")}:00`);
+                      return slotEnd <= new Date();
+                    })()
                     : false;
 
                   return (

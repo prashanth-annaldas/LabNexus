@@ -110,7 +110,7 @@ export default function StaffEquipmentsPage() {
       ws.onmessage = () => {
         refreshEquipmentsQuietly();
       };
-    } catch (e) {}
+    } catch (e) { }
 
     return () => {
       clearInterval(interval);
@@ -189,7 +189,6 @@ export default function StaffEquipmentsPage() {
       {/* Page Header */}
       <div className="admin-header-row">
         <div>
-          <p className="admin-eyebrow">LABORATORY ASSETS &amp; CATALOG</p>
           <h1 className="admin-title">
             {isStaff ? `${currentCollegeName} Laboratory Equipment` : "Colleges Laboratory Equipment"}
           </h1>

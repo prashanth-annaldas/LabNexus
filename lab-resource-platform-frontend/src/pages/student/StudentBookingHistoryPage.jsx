@@ -90,8 +90,8 @@ function StudentBookingHistoryPage() {
       const list = Array.isArray(data)
         ? data
         : Array.isArray(data?.content)
-        ? data.content
-        : [];
+          ? data.content
+          : [];
       setBookings(list);
     } catch {
       // background sync
@@ -109,8 +109,8 @@ function StudentBookingHistoryPage() {
       const list = Array.isArray(data)
         ? data
         : Array.isArray(data?.content)
-        ? data.content
-        : [];
+          ? data.content
+          : [];
       setBookings(list);
     } catch {
       setError("Failed to load booking history. Please try again.");
@@ -140,7 +140,7 @@ function StudentBookingHistoryPage() {
       ws.onmessage = () => {
         fetchBookingsQuietly();
       };
-    } catch (e) {}
+    } catch (e) { }
 
     return () => {
       clearInterval(interval);
@@ -326,7 +326,7 @@ function StudentBookingHistoryPage() {
               <span className="bh-stat-num">{stats.confirmed}</span>
               <span className="bh-stat-label">Confirmed</span>
             </div>
-            <div className="bh-stat-card bh-stat-inuse" style={{ background: "#e0f2fe", borderColor: "#bae6fd" }}>
+            <div className="bh-stat-card bh-stat-inuse">
               <span className="bh-stat-num" style={{ color: "#0284c7" }}>{stats.inUse}</span>
               <span className="bh-stat-label">In Use (Active)</span>
             </div>

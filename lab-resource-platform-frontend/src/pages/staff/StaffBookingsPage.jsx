@@ -125,7 +125,7 @@ export default function StaffBookingsPage() {
         refreshBookingsQuietly();
         loadWaitlist();
       };
-    } catch (e) {}
+    } catch (e) { }
 
     return () => {
       clearInterval(interval);
@@ -286,8 +286,8 @@ export default function StaffBookingsPage() {
   const currentCollegeName = isStaff
     ? user?.collegeName || "Your College"
     : selectedCollegeId
-    ? collegeMap[selectedCollegeId] || "Selected College"
-    : "All Colleges";
+      ? collegeMap[selectedCollegeId] || "Selected College"
+      : "All Colleges";
 
   const pendingBookings = bookings.filter((b) => b.status === "PENDING_APPROVAL");
   const activeWaitlists = waitlist.filter((w) => w.status === "WAITING");
@@ -339,7 +339,6 @@ export default function StaffBookingsPage() {
       {/* Page Header */}
       <div className="admin-header-row">
         <div>
-          <p className="admin-eyebrow">STUDENT RESERVATIONS &amp; WORKFLOWS</p>
           <h1 className="admin-title">
             {isStaff ? `${currentCollegeName} Bookings &amp; Approvals` : "Bookings &amp; Waitlist Management"}
           </h1>
@@ -500,14 +499,14 @@ export default function StaffBookingsPage() {
                               w.status === "WAITING"
                                 ? "#fef3c7"
                                 : w.status === "PROMOTED"
-                                ? "#dcfce7"
-                                : "#f3f4f6",
+                                  ? "#dcfce7"
+                                  : "#f3f4f6",
                             color:
                               w.status === "WAITING"
                                 ? "#b45309"
                                 : w.status === "PROMOTED"
-                                ? "#15803d"
-                                : "#6b7280",
+                                  ? "#15803d"
+                                  : "#6b7280",
                           }}
                         >
                           {w.status}
@@ -557,8 +556,8 @@ export default function StaffBookingsPage() {
               {activeTab === "approvals"
                 ? `No pending approvals found for ${currentCollegeName}. All student requests are currently processed.`
                 : isStaff || selectedCollegeId
-                ? `There are no student bookings for ${currentCollegeName} matching the selected filters.`
-                : "No student bookings match the selected filters."}
+                  ? `There are no student bookings for ${currentCollegeName} matching the selected filters.`
+                  : "No student bookings match the selected filters."}
             </p>
           </div>
         ) : (

@@ -184,7 +184,6 @@ export default function SharingAnalyticsPage() {
       {/* Page Header */}
       <div className="admin-header-row">
         <div>
-          <p className="admin-eyebrow">RESOURCE ALLOCATION &amp; REVENUE ANALYTICS</p>
           <h1 className="admin-title">Inter-Institution Sharing Analytics</h1>
           <p className="admin-subtitle">
             Track cross-institution laboratory sharing hours, cost-sharing recovery, partner network benchmarks, and reciprocal resource balances.
@@ -192,30 +191,6 @@ export default function SharingAnalyticsPage() {
         </div>
 
         <div className="admin-header-actions" style={{ display: "flex", gap: "10px" }}>
-          <button
-            type="button"
-            className="admin-btn-secondary"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              cursor: "pointer",
-              background: "#f8fafc",
-              border: "1px solid #cbd5e1",
-              padding: "8px 14px",
-              borderRadius: "6px",
-              color: "#334155",
-              fontWeight: 500,
-            }}
-            onClick={() => {
-              setLoading(true);
-              Promise.all([loadSummary(), loadTrends(), loadPartnerAnalytics(), loadMostShared()]).finally(() => {
-                setLoading(false);
-              });
-            }}
-          >
-            <FiRefreshCw size={15} className={loading ? "spin-icon" : ""} /> Refresh
-          </button>
 
           <button
             type="button"
