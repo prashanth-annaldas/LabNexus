@@ -12,18 +12,6 @@ export default function DashboardHeader({
   return (
     <div className="dashboard-header-container">
       <div className="dashboard-header-text">
-        <div className="dashboard-eyebrow-row">
-          {roleTitle && (
-            <span className="dashboard-role-badge">
-              {badgeText || roleTitle}
-            </span>
-          )}
-          {institutionName && (
-            <span className="dashboard-institution-tag">
-              • {institutionName}
-            </span>
-          )}
-        </div>
         <h1 className="dashboard-header-title">{title}</h1>
         {subtitle && <p className="dashboard-header-subtitle">{subtitle}</p>}
       </div>

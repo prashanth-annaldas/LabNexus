@@ -128,15 +128,6 @@ export default function EquipmentCard({
   // Tag color rotation
   const tagColorClasses = ["green", "amber", "blue", "purple"];
 
-  function handleBookmarkToggle() {
-    setBookmarked(!bookmarked);
-    toast.success(!bookmarked ? `"${name}" saved to bookmarks` : `Removed "${name}" from bookmarks`);
-  }
-
-  function handleContact() {
-    toast.info(`Contacting laboratory administrator for ${name}...`);
-  }
-
   function handleMail() {
     const subject = encodeURIComponent(`Inquiry regarding ${name}`);
     const body = encodeURIComponent(`Hello,\n\nI am inquiring about laboratory equipment "${name}" (ID #${id}) at ${collegeName}.\n\nThank you.`);
@@ -147,27 +138,11 @@ export default function EquipmentCard({
     <article className="eq-card" data-equipment-id={id}>
       {/* ── Top Header Section ── */}
       <div className="eq-card-top">
-        {/* Left: Icon Avatar */}
-        <div
-          className="eq-card-icon"
-          style={{
-            backgroundColor: avatarStyle.bg,
-            color: avatarStyle.iconColor,
-            borderRadius: "50%",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
-          }}
-          title={category || name}
-        >
-          {getEquipmentIcon(name, category)}
-        </div>
 
         {/* Center: Identity & Status */}
         <div className="eq-card-identity">
           <div className="eq-card-name-row">
             <h3 className="eq-card-name">{name}</h3>
-            <span title="Verified Institution Equipment" style={{ display: "inline-flex", color: "#16a34a" }}>
-              <FiCheckCircle size={16} />
-            </span>
           </div>
 
           <div className="eq-card-meta-line">
@@ -177,15 +152,14 @@ export default function EquipmentCard({
           </div>
 
           <div
-            className={`eq-card-avail-line ${
-              status === "AVAILABLE"
-                ? ""
-                : status === "IN_USE"
+            className={`eq-card-avail-line ${status === "AVAILABLE"
+              ? ""
+              : status === "IN_USE"
                 ? "inuse"
                 : status === "UNDER_MAINTENANCE"
-                ? "unavailable"
-                : "decommissioned"
-            }`}
+                  ? "unavailable"
+                  : "decommissioned"
+              }`}
           >
             <span
               style={{
@@ -197,21 +171,21 @@ export default function EquipmentCard({
                   status === "AVAILABLE"
                     ? "#16a34a"
                     : status === "IN_USE"
-                    ? "#0284c7"
-                    : status === "UNDER_MAINTENANCE"
-                    ? "#d97706"
-                    : "#dc2626",
+                      ? "#0284c7"
+                      : status === "UNDER_MAINTENANCE"
+                        ? "#d97706"
+                        : "#dc2626",
               }}
             />
             {mode === "discovery"
               ? "Available for sharing"
               : status === "AVAILABLE"
-              ? "Available for booking"
-              : status === "IN_USE"
-              ? "Currently In Use"
-              : status === "UNDER_MAINTENANCE"
-              ? "Under Maintenance"
-              : "Decommissioned"}
+                ? "Available for booking"
+                : status === "IN_USE"
+                  ? "Currently In Use"
+                  : status === "UNDER_MAINTENANCE"
+                    ? "Under Maintenance"
+                    : "Decommissioned"}
           </div>
         </div>
 
@@ -219,7 +193,7 @@ export default function EquipmentCard({
         <div className="eq-card-right">
           <div className="eq-card-rate-block">
             <span className="eq-card-rate-label">{maxHours} hrs max per session</span>
-            <div className="eq-card-rate-value">₹{hourlyRate}<span style={{ fontSize: "0.75rem", fontWeight: 500, color: "#64748b" }}>/hr</span></div>
+            {mode === "staff" && <div className="eq-card-rate-value">₹{hourlyRate}<span style={{ fontSize: "0.75rem", fontWeight: 500, color: "#64748b" }}>/hr</span></div>}
           </div>
 
           <div className="eq-card-icon-actions">
@@ -245,25 +219,6 @@ export default function EquipmentCard({
         </div>
       </div>
 
-      {/* ── Feature Tag Chips ── */}
-      {specPills.length > 0 && (
-        <div className="eq-card-tags">
-          {specPills.map((pill, idx) => {
-            const colorClass = tagColorClasses[idx % tagColorClasses.length];
-            return (
-              <span key={idx} className={`eq-card-tag ${colorClass}`}>
-                <FiCheck size={12} /> {pill}
-              </span>
-            );
-          })}
-          {requiresApproval && mode !== "discovery" && (
-            <span className="eq-card-approval-badge">
-              <FiShield size={12} /> Manager Approval Required
-            </span>
-          )}
-        </div>
-      )}
-
       {/* ── Divider ── */}
       <div className="eq-card-divider" />
 
@@ -278,26 +233,6 @@ export default function EquipmentCard({
 
       {/* ── Footer Actions ── */}
       <div className="eq-card-footer">
-        {/* Left: Bookmark & Message Icons */}
-        <div className="eq-card-footer-left">
-          <button
-            type="button"
-            className="eq-card-icon-btn"
-            style={{ color: bookmarked ? "#2563eb" : undefined, borderColor: bookmarked ? "#93c5fd" : undefined }}
-            title={bookmarked ? "Remove Bookmark" : "Bookmark this instrument"}
-            onClick={handleBookmarkToggle}
-          >
-            <FiBookmark size={15} style={{ fill: bookmarked ? "#2563eb" : "none" }} />
-          </button>
-          <button
-            type="button"
-            className="eq-card-icon-btn"
-            title="Ask a question about this equipment"
-            onClick={handleContact}
-          >
-            <FiMessageSquare size={15} />
-          </button>
-        </div>
 
         {/* Right: Actions */}
         <div className="eq-card-footer-right">
@@ -312,18 +247,18 @@ export default function EquipmentCard({
                   status === "AVAILABLE"
                     ? "#dcfce7"
                     : status === "IN_USE"
-                    ? "#e0f2fe"
-                    : status === "UNDER_MAINTENANCE"
-                    ? "#fef3c7"
-                    : "#fee2e2",
+                      ? "#e0f2fe"
+                      : status === "UNDER_MAINTENANCE"
+                        ? "#fef3c7"
+                        : "#fee2e2",
                 color:
                   status === "AVAILABLE"
                     ? "#15803d"
                     : status === "IN_USE"
-                    ? "#0369a1"
-                    : status === "UNDER_MAINTENANCE"
-                    ? "#b45309"
-                    : "#b91c1c",
+                      ? "#0369a1"
+                      : status === "UNDER_MAINTENANCE"
+                        ? "#b45309"
+                        : "#b91c1c",
                 borderColor: "currentColor",
               }}
               onChange={(e) => onStatusChange && onStatusChange(equipment, e.target.value)}
@@ -389,24 +324,6 @@ export default function EquipmentCard({
               </button>
             </>
           )}
-
-          {/* Extra utility icons */}
-          <button
-            type="button"
-            className="eq-card-icon-btn"
-            title="Email lab coordinator"
-            onClick={handleMail}
-          >
-            <FiMail size={15} />
-          </button>
-          <button
-            type="button"
-            className="eq-card-icon-btn"
-            title="More Options"
-            onClick={() => toast.info(`Instrument ID: #${id} · Cataloged under ${collegeName}`)}
-          >
-            <FiMoreVertical size={15} />
-          </button>
         </div>
       </div>
     </article>

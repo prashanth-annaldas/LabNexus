@@ -93,7 +93,7 @@ export default function StudentEquipmentsPage() {
       ws.onmessage = () => {
         refreshEquipmentsQuietly();
       };
-    } catch (e) {}
+    } catch (e) { }
 
     return () => {
       clearInterval(interval);
@@ -138,7 +138,6 @@ export default function StudentEquipmentsPage() {
       {/* Page Header */}
       <div className="admin-header-row">
         <div>
-          <p className="admin-eyebrow">EQUIPMENT CATALOG</p>
           <h1 className="admin-title">Laboratory Equipment</h1>
           <p className="admin-subtitle">
             Browse and reserve scientific instruments across partner institutions. Select a college to explore its dedicated lab equipment.
