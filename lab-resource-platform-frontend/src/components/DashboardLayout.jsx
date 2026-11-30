@@ -627,6 +627,19 @@ function DashboardLayout() {
                   </span>
                       <span className="nav-text">Booking History</span>
                     </NavLink>
+                    <NavLink
+                        to="/dashboard/maintenance/requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Maintenance Requests"
+                    >
+    <span className="nav-icon" aria-hidden="true">
+        <FiTool size={17} />
+    </span>
+                      <span className="nav-text">Maintenance Requests</span>
+                    </NavLink>
 
                     <p className="sidebar-section-label">MONITORING</p>
 
@@ -742,6 +755,19 @@ function DashboardLayout() {
                     <FiTool size={17} />
                   </span>
                       <span className="nav-text">Maintenance</span>
+                    </NavLink>
+                    <NavLink
+                        to="/dashboard/maintenance/requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Maintenance Requests"
+                    >
+    <span className="nav-icon" aria-hidden="true">
+        <FiTool size={17} />
+    </span>
+                      <span className="nav-text">Maintenance Requests</span>
                     </NavLink>
 
                     <NavLink

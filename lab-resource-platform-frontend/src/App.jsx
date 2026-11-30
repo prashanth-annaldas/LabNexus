@@ -48,6 +48,8 @@ import SystemAdminDashboard from "./pages/dashboards/SystemAdminDashboard";
 import WorkOrders from "./pages/maintenance/WorkOrders";
 import CreateWorkOrder from "./pages/maintenance/CreateWorkOrder";
 import WorkOrderDetails from "./pages/maintenance/WorkOrderDetails";
+import MaintenanceDashboard from "./pages/maintenance/MaintenanceDashboard";
+import MaintenanceRequests from "./pages/maintenance/MaintenanceRequests";
 
 import "./App.css";
 import "./components/dashboard/Dashboard.css";
@@ -260,6 +262,22 @@ function AppRoutes() {
           />
           {/* Maintenance Work Orders */}
           <Route
+              path="maintenance"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "LAB_MANAGER",
+                          "LAB_TECHNICIAN",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR"
+                      ]}
+                  >
+                      <MaintenanceDashboard />
+                  </ProtectedRoute>
+              }
+          />
+          <Route
               path="maintenance/work-orders"
               element={
                   <ProtectedRoute
@@ -295,6 +313,22 @@ function AppRoutes() {
                       ]}
                   >
                       <WorkOrderDetails />
+                  </ProtectedRoute>
+              }
+          />
+          <Route
+              path="maintenance/requests"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "RESEARCHER_STUDENT",
+                          "LAB_TECHNICIAN",
+                          "LAB_MANAGER",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR"
+                      ]}
+                  >
+                      <MaintenanceRequests />
                   </ProtectedRoute>
               }
           />

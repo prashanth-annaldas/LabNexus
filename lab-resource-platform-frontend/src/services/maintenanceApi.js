@@ -81,3 +81,48 @@ export const assignTechnician = async (
     );
     return response.data;
 };
+
+// Submit a maintenance request
+export const submitMaintenanceRequest = async (requestData) => {
+    const response = await api.post(
+        "/api/maintenance/requests",
+        requestData
+    );
+    return response.data;
+};
+
+// Fetch requests submitted by the logged-in user
+export const getMyMaintenanceRequests = async (params = {}) => {
+    const response = await api.get(
+        "/api/maintenance/requests/my",
+        { params }
+    );
+    return response.data;
+};
+
+// Fetch the maintenance request queue for Lab Managers
+export const getMaintenanceRequestQueue = async (params = {}) => {
+    const response = await api.get(
+        "/api/maintenance/requests/queue",
+        { params }
+    );
+    return response.data;
+};
+
+// Approve a maintenance request
+export const approveMaintenanceRequest = async (id, remarks = "") => {
+    const response = await api.post(
+        `/api/maintenance/requests/${id}/approve`,
+        { remarks }
+    );
+    return response.data;
+};
+
+// Reject a maintenance request
+export const rejectMaintenanceRequest = async (id, remarks = "") => {
+    const response = await api.post(
+        `/api/maintenance/requests/${id}/reject`,
+        { remarks }
+    );
+    return response.data;
+};
