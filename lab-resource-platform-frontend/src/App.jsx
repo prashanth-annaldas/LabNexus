@@ -11,6 +11,11 @@ import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import OAuthCallbackPage from "./pages/OAuthCallbackPage";
 
+import EquipmentDiscovery from "./pages/sharing/EquipmentDiscovery";
+import ExternalBookingPage from "./pages/sharing/ExternalBookingPage";
+import SharingManagement from "./pages/sharing/SharingManagement";
+import AccessRequests from "./pages/sharing/AccessRequests";
+import SharingAgreements from "./pages/sharing/SharingAgreements";
 import ProfilePage from "./pages/profile/ProfilePage";
 import AccountSettings from "./pages/profile/AccountSettings";
 import RoleBasedAccess from "./components/RoleBasedAccess";
@@ -165,6 +170,79 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       >
+          <Route
+              path="sharing/discovery"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "RESEARCHER_STUDENT",
+                          "LAB_TECHNICIAN",
+                          "LAB_MANAGER",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR",
+                      ]}
+                  >
+                      <EquipmentDiscovery />
+                  </ProtectedRoute>
+              }
+          />
+          <Route
+              path="sharing/external-booking"
+              element={
+                  <ProtectedRoute allowedRoles={["RESEARCHER_STUDENT"]}>
+                      <ExternalBookingPage />
+                  </ProtectedRoute>
+              }
+          />
+          <Route
+              path="sharing/manage"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR",
+                      ]}
+                  >
+                      <SharingManagement />
+                  </ProtectedRoute>
+              }
+          />
+          <Route
+              path="sharing/requests"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "RESEARCHER_STUDENT",
+                          "LAB_TECHNICIAN",
+                          "LAB_MANAGER",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR",
+                      ]}
+                  >
+                      <AccessRequests />
+                  </ProtectedRoute>
+              }
+          />
+
+          <Route
+              path="sharing/agreements"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "RESEARCHER_STUDENT",
+                          "LAB_TECHNICIAN",
+                          "LAB_MANAGER",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR",
+                      ]}
+                  >
+                      <SharingAgreements />
+                  </ProtectedRoute>
+              }
+          />
         <Route index element={<RoleDefaultRedirect />} />
 
         {/* Dedicated standalone equipment creation page */}

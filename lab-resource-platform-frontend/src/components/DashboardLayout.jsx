@@ -80,396 +80,517 @@ function DashboardLayout() {
   }
 
   return (
-    <div className={`dashboard-shell ${sidebarCollapsed ? "sidebar-is-collapsed" : ""}`}>
-      {/* Fixed Sticky Top Navbar Header */}
-      <header className="fixed-top-navbar">
-        <div className="navbar-left-cluster">
-          {/* Platform brand logo with reload capability */}
-          <a
-            type="button"
-            className="navbar-brand-pill navbar-brand-reload-btn"
-            onClick={() => window.location.reload()}
-            title="Click to reload page"
-            aria-label="Reload platform"
-          >
-            <img src="/logo.png" alt="LabResource Logo" className="brand-logo-image" />
-            <span className="brand-title-text">LabResource</span>
-          </a>
-
-          {/* Desktop sidebar expand / collapse toggle */}
-        </div>
-
-        {/* Dynamic Page-Aware Search Bar in Center Navbar */}
-        {showSearch && (
-          <div className="navbar-center-search-cluster">
-            <div className="navbar-search-bar">
-              <span className="navbar-search-icon">🔍</span>
-              <input
-                type="text"
-                className="navbar-search-input"
-                placeholder={searchPlaceholder}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                aria-label="Search on current page"
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  className="navbar-search-clear"
-                  onClick={() => setSearchTerm("")}
-                  title="Clear search query"
-                  aria-label="Clear search query"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Right side Profile Icon with Dropdown Menu */}
-        <div className="navbar-right-cluster" ref={dropdownRef}>
-          <button
-            type="button"
-            className={`myntra-profile-btn ${profileDropdownOpen ? "active" : ""}`}
-            onClick={() => setProfileDropdownOpen((prev) => !prev)}
-            aria-expanded={profileDropdownOpen}
-            aria-haspopup="true"
-            aria-label="Open profile menu"
-          >
-            <svg
-              className="myntra-profile-svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-            <span className="myntra-profile-label">Profile</span>
-          </button>
-
-          {/* Profile Dropdown Menu */}
-          {profileDropdownOpen && (
-            <div className="profile-dropdown-menu" role="menu">
-              <div className="profile-dropdown-header">
-                <strong>{user?.fullName || "User"}</strong>
-                <p>{user?.email || ""}</p>
-                <span className="profile-dropdown-role">
-                  {user?.role ? user.role.replaceAll("_", " ") : "Member"}
-                </span>
-              </div>
-
-              <div className="profile-dropdown-divider" />
-
-              <Link
-                to="/dashboard/profile"
-                className="profile-dropdown-item"
-                role="menuitem"
-                onClick={() => setProfileDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon">👤</span>
-                <span>Profile</span>
-              </Link>
-
-              <Link
-                to="/dashboard/account-settings"
-                className="profile-dropdown-item"
-                role="menuitem"
-                onClick={() => setProfileDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon">⚙️</span>
-                <span>Account Settings</span>
-              </Link>
-
-              <Link
-                to="/forgot-password"
-                className="profile-dropdown-item"
-                role="menuitem"
-                onClick={() => setProfileDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon">🔑</span>
-                <span>Forgot / Reset Password</span>
-              </Link>
-
-              <div className="profile-dropdown-divider" />
-
-              <button
+      <div className={`dashboard-shell ${sidebarCollapsed ? "sidebar-is-collapsed" : ""}`}>
+        {/* Fixed Sticky Top Navbar Header */}
+        <header className="fixed-top-navbar">
+          <div className="navbar-left-cluster">
+            {/* Platform brand logo with reload capability */}
+            <a
                 type="button"
-                className="profile-dropdown-item logout"
-                role="menuitem"
-                onClick={handleLogout}
-              >
-                <span className="dropdown-item-icon">🚪</span>
-                <span>Log out</span>
-              </button>
-            </div>
+                className="navbar-brand-pill navbar-brand-reload-btn"
+                onClick={() => window.location.reload()}
+                title="Click to reload page"
+                aria-label="Reload platform"
+            >
+              <img src="/logo.png" alt="LabResource Logo" className="brand-logo-image" />
+              <span className="brand-title-text">LabResource</span>
+            </a>
+
+            {/* Desktop sidebar expand / collapse toggle */}
+          </div>
+
+          {/* Dynamic Page-Aware Search Bar in Center Navbar */}
+          {showSearch && (
+              <div className="navbar-center-search-cluster">
+                <div className="navbar-search-bar">
+                  <span className="navbar-search-icon">🔍</span>
+                  <input
+                      type="text"
+                      className="navbar-search-input"
+                      placeholder={searchPlaceholder}
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      aria-label="Search on current page"
+                  />
+                  {searchTerm && (
+                      <button
+                          type="button"
+                          className="navbar-search-clear"
+                          onClick={() => setSearchTerm("")}
+                          title="Clear search query"
+                          aria-label="Clear search query"
+                      >
+                        ✕
+                      </button>
+                  )}
+                </div>
+              </div>
           )}
-        </div>
-      </header>
 
-      {/* Main Layout Body (Sidebar + Content Outlet) */}
-      <div className="dashboard-container">
-        {/* Backdrop for mobile drawer */}
-        {mobileOpen && (
-          <div
-            className="sidebar-backdrop"
-            onClick={() => setMobileOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-
-        {/* Sidebar */}
-        <aside className={`sidebar ${sidebarCollapsed ? "collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
-          <div className="workspace-header">
-            <p className="sidebar-label">WORKSPACE</p>
-
+          {/* Right side Profile Icon with Dropdown Menu */}
+          <div className="navbar-right-cluster" ref={dropdownRef}>
             <button
-              type="button"
-              className="sidebar-toggle-btn"
-              onClick={() => setSidebarCollapsed((prev) => !prev)}
-              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                type="button"
+                className={`myntra-profile-btn ${profileDropdownOpen ? "active" : ""}`}
+                onClick={() => setProfileDropdownOpen((prev) => !prev)}
+                aria-expanded={profileDropdownOpen}
+                aria-haspopup="true"
+                aria-label="Open profile menu"
             >
               <svg
-                className="toggle-sidebar-svg"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                  className="myntra-profile-svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
               >
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <line x1="9" y1="3" x2="9" y2="21" />
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
               </svg>
+              <span className="myntra-profile-label">Profile</span>
             </button>
-          </div>
 
-          <nav className="sidebar-nav">
-            {isSystemAdmin ? (
-              /* System Admin Specific Navigation (No Dashboard page) */
-              <>
-                <NavLink
-                  to="/dashboard/admin/equipments"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Equipments"
-                >
-                  <span className="nav-icon">🔬</span>
-                  <span className="nav-text">Equipments</span>
-                </NavLink>
+            {/* Profile Dropdown Menu */}
+            {profileDropdownOpen && (
+                <div className="profile-dropdown-menu" role="menu">
+                  <div className="profile-dropdown-header">
+                    <strong>{user?.fullName || "User"}</strong>
+                    <p>{user?.email || ""}</p>
+                    <span className="profile-dropdown-role">
+                  {user?.role ? user.role.replaceAll("_", " ") : "Member"}
+                </span>
+                  </div>
 
-                <NavLink
-                  to="/dashboard/admin/role-requests"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Role Requests"
-                >
-                  <span className="nav-icon">📋</span>
-                  <span className="nav-text">Role Requests</span>
-                </NavLink>
+                  <div className="profile-dropdown-divider" />
 
-                <NavLink
-                  to="/dashboard/admin/bookings"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Bookings"
-                >
-                  <span className="nav-icon">📅</span>
-                  <span className="nav-text">Bookings</span>
-                </NavLink>
-
-                <NavLink
-                  to="/dashboard/utilization"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Live Utilization"
-                >
-                  <span className="nav-icon">⚡</span>
-                  <span className="nav-text">Live Utilization</span>
-                </NavLink>
-
-                {canAccessAnalytics && (
-                  <NavLink
-                    to="/dashboard/analytics"
-                    className={({ isActive }) =>
-                      `sidebar-nav-item ${isActive ? "active" : ""}`
-                    }
-                    onClick={() => setMobileOpen(false)}
-                    title="Utilization Analytics"
+                  <Link
+                      to="/dashboard/profile"
+                      className="profile-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setProfileDropdownOpen(false)}
                   >
-                    <span className="nav-icon">📊</span>
-                    <span className="nav-text">Analytics Engine</span>
-                  </NavLink>
-                )}
+                    <span className="dropdown-item-icon">👤</span>
+                    <span>Profile</span>
+                  </Link>
 
-                <NavLink
-                  to="/dashboard/admin/accounts"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Accounts Manage"
-                >
-                  <span className="nav-icon">👥</span>
-                  <span className="nav-text">Accounts Manage</span>
-                </NavLink>
-              </>
-            ) : isStudent ? (
-              /* Student / Researcher Navigation (No Dashboard page) */
-              <>
-                <NavLink
-                  to="/dashboard/student/equipments"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Equipments"
-                >
-                  <span className="nav-icon">🔬</span>
-                  <span className="nav-text">Equipments</span>
-                </NavLink>
-
-                <NavLink
-                  to="/dashboard/student/bookings"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Booking History"
-                >
-                  <span className="nav-icon">📅</span>
-                  <span className="nav-text">Booking History</span>
-                </NavLink>
-
-                <NavLink
-                  to="/dashboard/utilization"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Live Telemetry"
-                >
-                  <span className="nav-icon">⚡</span>
-                  <span className="nav-text">Live Telemetry</span>
-                </NavLink>
-              </>
-            ) : isInstitutionAdmin || isDepartmentHead || isLabManager || isTechnician ? (
-              /* Institute Admin, Department Head, Lab Manager, Lab Technician Navigation (No Dashboard page) */
-              <>
-                <NavLink
-                  to={getStaffEquipmentsPath()}
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Equipments"
-                >
-                  <span className="nav-icon">🔬</span>
-                  <span className="nav-text">Equipments</span>
-                </NavLink>
-
-                <NavLink
-                  to={getStaffBookingsPath()}
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Bookings"
-                >
-                  <span className="nav-icon">📅</span>
-                  <span className="nav-text">Bookings</span>
-                </NavLink>
-
-                <NavLink
-                  to="/dashboard/utilization"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Live Utilization"
-                >
-                  <span className="nav-icon">⚡</span>
-                  <span className="nav-text">Live Utilization</span>
-                </NavLink>
-
-                {canAccessAnalytics && (
-                  <NavLink
-                    to="/dashboard/analytics"
-                    className={({ isActive }) =>
-                      `sidebar-nav-item ${isActive ? "active" : ""}`
-                    }
-                    onClick={() => setMobileOpen(false)}
-                    title="Utilization Analytics"
+                  <Link
+                      to="/dashboard/account-settings"
+                      className="profile-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setProfileDropdownOpen(false)}
                   >
-                    <span className="nav-icon">📊</span>
-                    <span className="nav-text">Analytics Engine</span>
-                  </NavLink>
-                )}
-              </>
-            ) : (
-              /* Other Generic Roles (Fallback - No Dashboard page) */
-              <>
-                <NavLink
-                  to="/dashboard/utilization"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Live Utilization"
-                >
-                  <span className="nav-icon">⚡</span>
-                  <span className="nav-text">Live Utilization</span>
-                </NavLink>
+                    <span className="dropdown-item-icon">⚙️</span>
+                    <span>Account Settings</span>
+                  </Link>
 
-                <NavLink
-                  to="/dashboard/profile"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Profile"
-                >
-                  <span className="nav-text">Profile</span>
-                </NavLink>
+                  <Link
+                      to="/forgot-password"
+                      className="profile-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setProfileDropdownOpen(false)}
+                  >
+                    <span className="dropdown-item-icon">🔑</span>
+                    <span>Forgot / Reset Password</span>
+                  </Link>
 
-                <NavLink
-                  to="/dashboard/account-settings"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Account Settings"
-                >
-                  <span className="nav-text">Account Settings</span>
-                </NavLink>
-              </>
+                  <div className="profile-dropdown-divider" />
+
+                  <button
+                      type="button"
+                      className="profile-dropdown-item logout"
+                      role="menuitem"
+                      onClick={handleLogout}
+                  >
+                    <span className="dropdown-item-icon">🚪</span>
+                    <span>Log out</span>
+                  </button>
+                </div>
             )}
-          </nav>
-        </aside>
+          </div>
+        </header>
 
-        {/* Main Content Body */}
-        <main className="dashboard-main">
-          <Outlet />
-        </main>
+        {/* Main Layout Body (Sidebar + Content Outlet) */}
+        <div className="dashboard-container">
+          {/* Backdrop for mobile drawer */}
+          {mobileOpen && (
+              <div
+                  className="sidebar-backdrop"
+                  onClick={() => setMobileOpen(false)}
+                  aria-hidden="true"
+              />
+          )}
+
+          {/* Sidebar */}
+          <aside className={`sidebar ${sidebarCollapsed ? "collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
+            <div className="workspace-header">
+              <p className="sidebar-label">WORKSPACE</p>
+
+              <button
+                  type="button"
+                  className="sidebar-toggle-btn"
+                  onClick={() => setSidebarCollapsed((prev) => !prev)}
+                  aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              >
+                <svg
+                    className="toggle-sidebar-svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <line x1="9" y1="3" x2="9" y2="21" />
+                </svg>
+              </button>
+            </div>
+
+            <nav className="sidebar-nav">
+              {isSystemAdmin ? (
+                  /* System Admin Specific Navigation (No Dashboard page) */
+                  <>
+                    <NavLink
+                        to="/dashboard/admin/equipments"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Equipments"
+                    >
+                      <span className="nav-icon">🔬</span>
+                      <span className="nav-text">Equipments</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/admin/role-requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Role Requests"
+                    >
+                      <span className="nav-icon">📋</span>
+                      <span className="nav-text">Role Requests</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/admin/bookings"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Bookings"
+                    >
+                      <span className="nav-icon">📅</span>
+                      <span className="nav-text">Bookings</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/utilization"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Live Utilization"
+                    >
+                      <span className="nav-icon">⚡</span>
+                      <span className="nav-text">Live Utilization</span>
+                    </NavLink>
+
+                    {canAccessAnalytics && (
+                        <NavLink
+                            to="/dashboard/analytics"
+                            className={({ isActive }) =>
+                                `sidebar-nav-item ${isActive ? "active" : ""}`
+                            }
+                            onClick={() => setMobileOpen(false)}
+                            title="Utilization Analytics"
+                        >
+                          <span className="nav-icon">📊</span>
+                          <span className="nav-text">Analytics Engine</span>
+                        </NavLink>
+                    )}
+
+                    <NavLink
+                        to="/dashboard/admin/accounts"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Accounts Manage"
+                    >
+                      <span className="nav-icon">👥</span>
+                      <span className="nav-text">Accounts Manage</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/sharing/manage"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Sharing Manage"
+                    >
+                      <span className="nav-icon">🔗</span>
+                      <span className="nav-text">Sharing Manage</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/sharing/requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Sharing Requests"
+                    >
+                      <span className="nav-icon">📨</span>
+                      <span className="nav-text">Sharing Requests</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/sharing/agreements"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Sharing Agreements"
+                    >
+                      <span className="nav-icon">📄</span>
+                      <span className="nav-text">Sharing Agreements</span>
+                    </NavLink>
+                  </>
+              ) : isStudent ? (
+                  /* Student / Researcher Navigation (No Dashboard page) */
+                  <>
+                    <NavLink
+                        to="/dashboard/student/equipments"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Equipments"
+                    >
+                      <span className="nav-icon">🔬</span>
+                      <span className="nav-text">Equipments</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/student/bookings"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Booking History"
+                    >
+                      <span className="nav-icon">📅</span>
+                      <span className="nav-text">Booking History</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/sharing/external-booking"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="External Booking"
+                    >
+                      <span className="nav-icon">🤝</span>
+                      <span className="nav-text">External Booking</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/sharing/requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Sharing Requests"
+                    >
+                      <span className="nav-icon">📨</span>
+                      <span className="nav-text">Sharing Requests</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/sharing/agreements"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Sharing Agreements"
+                    >
+                      <span className="nav-icon">📄</span>
+                      <span className="nav-text">Sharing Agreements</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/utilization"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Live Telemetry"
+                    >
+                      <span className="nav-icon">⚡</span>
+                      <span className="nav-text">Live Telemetry</span>
+                    </NavLink>
+                  </>
+              ) : isInstitutionAdmin || isDepartmentHead || isLabManager || isTechnician ? (
+                  /* Institute Admin, Department Head, Lab Manager, Lab Technician Navigation (No Dashboard page) */
+                  <>
+                    <NavLink
+                        to={getStaffEquipmentsPath()}
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Equipments"
+                    >
+                      <span className="nav-icon">🔬</span>
+                      <span className="nav-text">Equipments</span>
+                    </NavLink>
+
+                    <NavLink
+                        to={getStaffBookingsPath()}
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Bookings"
+                    >
+                      <span className="nav-icon">📅</span>
+                      <span className="nav-text">Bookings</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/utilization"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Live Utilization"
+                    >
+                      <span className="nav-icon">⚡</span>
+                      <span className="nav-text">Live Utilization</span>
+                    </NavLink>
+
+                    {canAccessAnalytics && (
+                        <NavLink
+                            to="/dashboard/analytics"
+                            className={({ isActive }) =>
+                                `sidebar-nav-item ${isActive ? "active" : ""}`
+                            }
+                            onClick={() => setMobileOpen(false)}
+                            title="Utilization Analytics"
+                        >
+                          <span className="nav-icon">📊</span>
+                          <span className="nav-text">Analytics Engine</span>
+                        </NavLink>
+                    )}
+                    <NavLink
+                        to="/dashboard/sharing/requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Sharing Requests"
+                    >
+                      <span className="nav-icon">📨</span>
+                      <span className="nav-text">Sharing Requests</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/sharing/agreements"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Sharing Agreements"
+                    >
+                      <span className="nav-icon">📄</span>
+                      <span className="nav-text">Sharing Agreements</span>
+                    </NavLink>
+                    <NavLink
+                        to="/dashboard/sharing/discovery"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Equipment Discovery"
+                    >
+                      <span className="nav-icon">🔍</span>
+                      <span className="nav-text">Equipment Discovery</span>
+                    </NavLink>
+
+                    {isInstitutionAdmin && (
+                        <NavLink
+                            to="/dashboard/sharing/manage"
+                            className={({ isActive }) =>
+                                `sidebar-nav-item ${isActive ? "active" : ""}`
+                            }
+                            onClick={() => setMobileOpen(false)}
+                            title="Sharing Manage"
+                        >
+                          <span className="nav-icon">🔗</span>
+                          <span className="nav-text">Sharing Manage</span>
+                        </NavLink>
+                    )}
+                  </>
+              ) : (
+                  /* Other Generic Roles (Fallback - No Dashboard page) */
+                  <>
+                    <NavLink
+                        to="/dashboard/utilization"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Live Utilization"
+                    >
+                      <span className="nav-icon">⚡</span>
+                      <span className="nav-text">Live Utilization</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/profile"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Profile"
+                    >
+                      <span className="nav-text">Profile</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/account-settings"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Account Settings"
+                    >
+                      <span className="nav-text">Account Settings</span>
+                    </NavLink>
+
+                  </>
+              )}
+            </nav>
+          </aside>
+
+          {/* Main Content Body */}
+          <main className="dashboard-main">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
   );
 }
 
