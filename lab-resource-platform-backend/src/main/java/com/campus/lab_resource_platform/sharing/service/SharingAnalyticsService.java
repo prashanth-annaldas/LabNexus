@@ -126,10 +126,11 @@ public class SharingAnalyticsService {
         BigDecimal agreementFeesOwed = BigDecimal.ZERO;
         long agreementUsedSessions = 0L;
 
-        for (SharingAgreement a : allAgreements) {
-            if (a.getStatus() == AgreementStatus.REVOKED) {
-                continue;
-            }
+       for (SharingAgreement a : allAgreements) {
+           if (a.getStatus() == AgreementStatus.REVOKED
+                || (a.getEndDate() != null && a.getEndDate().isBefore(today))) {
+            continue;
+        }
             long mins = getAgreementMinutes(a);
             BigDecimal fee = getAgreementFee(a, mins);
 

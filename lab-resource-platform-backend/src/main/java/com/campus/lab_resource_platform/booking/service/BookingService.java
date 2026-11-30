@@ -18,6 +18,7 @@ import com.campus.lab_resource_platform.common.exception.ResourceNotFoundExcepti
 import com.campus.lab_resource_platform.equipment.entity.Equipment;
 import com.campus.lab_resource_platform.equipment.entity.EquipmentStatus;
 import com.campus.lab_resource_platform.equipment.repository.EquipmentRepository;
+import com.campus.lab_resource_platform.notification.service.NotificationService;
 import com.campus.lab_resource_platform.sharing.event.ReleasedTimeEvent;
 import com.campus.lab_resource_platform.user.entity.User;
 import com.campus.lab_resource_platform.user.repository.UserRepository;
@@ -56,6 +57,7 @@ public class BookingService {
     private final ExternalAccessValidator accessValidator;
     private final SharedOccupancyService occupancyService;
     private final ApplicationEventPublisher eventPublisher;
+    private final NotificationService notificationService;
 
     public BookingService(
             BookingRepository bookingRepository,
@@ -65,7 +67,8 @@ public class BookingService {
             @Lazy WaitlistService waitlistService,
             ExternalAccessValidator accessValidator,
             SharedOccupancyService occupancyService,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher,
+            @Lazy NotificationService notificationService) {
         this.bookingRepository = bookingRepository;
         this.bookingHistoryRepository = bookingHistoryRepository;
         this.equipmentRepository = equipmentRepository;
@@ -74,6 +77,7 @@ public class BookingService {
         this.accessValidator = accessValidator;
         this.occupancyService = occupancyService;
         this.eventPublisher = eventPublisher;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -300,6 +304,21 @@ public class BookingService {
         Booking saved = bookingRepository.save(booking);
         recordHistory(saved, previousStatus, BookingStatus.CANCELLED, user, "Booking cancelled: " + reason);
         releaseSlot(saved);
+
+        if (notificationService != null && saved.getUser() != null) {
+            try {
+                notificationService.createNotification(
+                        saved.getUser().getId(),
+                        "BOOKING_CANCELLED",
+                        "Booking Cancelled",
+                        "Your booking for " + (saved.getEquipment() != null ? saved.getEquipment().getName() : "equipment")
+                                + " was cancelled: " + (reason != null ? reason : "Cancelled"),
+                        "BOOKING",
+                        saved.getId()
+                );
+            } catch (Exception ignored) {}
+        }
+
         return toResponse(saved);
     }
 
@@ -325,6 +344,21 @@ public class BookingService {
         booking.setApprovedAt(Instant.now());
         Booking saved = bookingRepository.save(booking);
         recordHistory(saved, previousStatus, BookingStatus.CONFIRMED, approver, "Approved by manager");
+
+        if (notificationService != null && saved.getUser() != null) {
+            try {
+                notificationService.createNotification(
+                        saved.getUser().getId(),
+                        "BOOKING_CONFIRMED",
+                        "Booking Confirmed",
+                        "Your booking for " + (saved.getEquipment() != null ? saved.getEquipment().getName() : "equipment")
+                                + " has been confirmed.",
+                        "BOOKING",
+                        saved.getId()
+                );
+            } catch (Exception ignored) {}
+        }
+
         return toResponse(saved);
     }
 
@@ -349,6 +383,21 @@ public class BookingService {
         Booking saved = bookingRepository.save(booking);
         recordHistory(saved, previousStatus, BookingStatus.CANCELLED, approver, "Rejected by manager: " + reason);
         releaseSlot(saved);
+
+        if (notificationService != null && saved.getUser() != null) {
+            try {
+                notificationService.createNotification(
+                        saved.getUser().getId(),
+                        "BOOKING_REJECTED",
+                        "Booking Rejected",
+                        "Your booking for " + (saved.getEquipment() != null ? saved.getEquipment().getName() : "equipment")
+                                + " was rejected: " + (reason != null ? reason : "No reason provided"),
+                        "BOOKING",
+                        saved.getId()
+                );
+            } catch (Exception ignored) {}
+        }
+
         return toResponse(saved);
     }
 

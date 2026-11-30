@@ -222,6 +222,7 @@ public class SharingListingServiceTest {
                 .thenReturn(Optional.of(adminUser));
 
         SharingListing listing = new SharingListing();
+        equipment.setInstitutionId(200L);
         listing.setId(100L);
         listing.setEquipment(equipment);
         listing.setOwnerInstitutionId(200L);

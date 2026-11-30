@@ -67,5 +67,18 @@ public class UtilizationWebSocketHandler extends TextWebSocketHandler {
             }
         }
     }
+
+    /**
+     * Push real-time notification unread-count updates to clients
+     */
+    public void broadcastUnreadCount(Long userId, String email, long unreadCount) {
+        String payload = String.format(
+                "{\"type\":\"UNREAD_NOTIFICATION_COUNT\",\"userId\":%d,\"email\":\"%s\",\"unreadCount\":%d}",
+                userId != null ? userId : -1L,
+                email != null ? email : "",
+                unreadCount
+        );
+        broadcastEvent(payload);
+    }
 }
 

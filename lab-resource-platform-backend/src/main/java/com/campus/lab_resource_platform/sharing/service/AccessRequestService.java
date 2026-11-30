@@ -12,7 +12,9 @@ import com.campus.lab_resource_platform.sharing.repository.AccessRequestReposito
 import com.campus.lab_resource_platform.sharing.repository.SharingAgreementRepository;
 import com.campus.lab_resource_platform.sharing.repository.SharingListingRepository;
 import com.campus.lab_resource_platform.user.entity.User;
+import com.campus.lab_resource_platform.notification.service.NotificationService;
 import com.campus.lab_resource_platform.user.repository.UserRepository;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -37,6 +39,7 @@ public class AccessRequestService {
     private final AccessGrantRepository grantRepository;
     private final UserRepository userRepository;
     private final InstitutionService institutionService;
+    private final NotificationService notificationService;
 
     public AccessRequestService(
             AccessRequestRepository requestRepository,
@@ -45,7 +48,8 @@ public class AccessRequestService {
             SharingAgreementRepository agreementRepository,
             AccessGrantRepository grantRepository,
             UserRepository userRepository,
-            InstitutionService institutionService) {
+            InstitutionService institutionService,
+            @Lazy NotificationService notificationService) {
         this.requestRepository = requestRepository;
         this.equipmentRepository = equipmentRepository;
         this.listingRepository = listingRepository;
@@ -53,6 +57,7 @@ public class AccessRequestService {
         this.grantRepository = grantRepository;
         this.userRepository = userRepository;
         this.institutionService = institutionService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -84,9 +89,12 @@ public class AccessRequestService {
                 ? equipment.getInstitutionId()
                 : (equipment.getCollegeId() != null ? equipment.getCollegeId() : 2L);
 
-        // If testing on same institution equipment, assign to partner institution so target admin can manage
+        // Prevent requesting access to equipment owned by the same institution
         if (equipInstId.equals(requesterInstId)) {
-            equipInstId = requesterInstId.equals(1L) ? 2L : 1L;
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cannot request access to equipment from your own institution"
+            );
         }
 
         // Listing check - ensure listing exists and is active
@@ -183,6 +191,11 @@ public class AccessRequestService {
         request.setStatus(AccessRequestStatus.PENDING);
 
         AccessRequest saved = requestRepository.save(request);
+
+        notifyInstitutionAdmins(saved.getRequestingInstitutionId(), "SHARING_REQUEST_SUBMITTED",
+                "Sharing Request Submitted", "A new sharing request for " + equipment.getName() + " was submitted.",
+                "ACCESS_REQUEST", saved.getId());
+
         return toResponse(saved);
     }
 
@@ -209,6 +222,17 @@ public class AccessRequestService {
         }
 
         AccessRequest saved = requestRepository.save(request);
+
+        notifyUser(saved.getRequester(), "SHARING_REQUEST_FORWARDED",
+                "Sharing Request Forwarded", "Your access request for " + saved.getEquipment().getName()
+                        + " has been forwarded for owner approval.",
+                "ACCESS_REQUEST", saved.getId());
+
+        notifyInstitutionAdmins(saved.getOwnerInstitutionId(), "SHARING_REQUEST_FORWARDED",
+                "Sharing Request Requires Review", "An access request for " + saved.getEquipment().getName()
+                        + " has been forwarded and requires your approval.",
+                "ACCESS_REQUEST", saved.getId());
+
         return toResponse(saved);
     }
 
@@ -238,6 +262,12 @@ public class AccessRequestService {
         request.setRequesterReviewRemarks(dto.getRemarks().trim());
 
         AccessRequest saved = requestRepository.save(request);
+
+        notifyUser(saved.getRequester(), "SHARING_REQUEST_REJECTED",
+                "Sharing Request Rejected", "Your access request for " + saved.getEquipment().getName()
+                        + " was rejected by your institution administrator: " + dto.getRemarks(),
+                "ACCESS_REQUEST", saved.getId());
+
         return toResponse(saved);
     }
 
@@ -303,6 +333,11 @@ public class AccessRequestService {
 
         grantRepository.save(grant);
 
+        notifyUser(savedRequest.getRequester(), "SHARING_REQUEST_APPROVED",
+                "Sharing Request Approved", "Your access request for " + savedRequest.getEquipment().getName()
+                        + " has been approved! An agreement and access grant have been issued.",
+                "ACCESS_REQUEST", savedRequest.getId());
+
         return toResponse(savedRequest);
     }
 
@@ -332,6 +367,12 @@ public class AccessRequestService {
         request.setFinalReviewRemarks(dto.getRemarks().trim());
 
         AccessRequest saved = requestRepository.save(request);
+
+        notifyUser(saved.getRequester(), "SHARING_REQUEST_REJECTED",
+                "Sharing Request Rejected", "Your access request for " + saved.getEquipment().getName()
+                        + " was rejected by the owner institution administrator: " + dto.getRemarks(),
+                "ACCESS_REQUEST", saved.getId());
+
         return toResponse(saved);
     }
 
@@ -353,6 +394,12 @@ public class AccessRequestService {
 
         request.setStatus(AccessRequestStatus.WITHDRAWN);
         AccessRequest saved = requestRepository.save(request);
+
+        notifyInstitutionAdmins(saved.getRequestingInstitutionId(), "SHARING_REQUEST_WITHDRAWN",
+                "Sharing Request Withdrawn", "Sharing request #" + saved.getId() + " for "
+                        + (saved.getEquipment() != null ? saved.getEquipment().getName() : "equipment") + " was withdrawn by requester.",
+                "ACCESS_REQUEST", saved.getId());
+
         return toResponse(saved);
     }
 
@@ -572,6 +619,26 @@ public class AccessRequestService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User account is inactive");
         }
         return user;
+    }
+
+    private void notifyUser(User user, String type, String title, String message, String refType, Long refId) {
+        if (notificationService != null && user != null) {
+            try {
+                notificationService.createNotification(user.getId(), type, title, message, refType, refId);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private void notifyInstitutionAdmins(Long instId, String type, String title, String message, String refType, Long refId) {
+        if (notificationService == null || instId == null) return;
+        try {
+            List<User> admins = userRepository.findAll().stream()
+                    .filter(u -> u.getRole() == User.Role.INSTITUTION_ADMINISTRATOR && instId.equals(getUserInstitutionId(u)))
+                    .toList();
+            for (User admin : admins) {
+                notificationService.createNotification(admin.getId(), type, title, message, refType, refId);
+            }
+        } catch (Exception ignored) {}
     }
 }
 

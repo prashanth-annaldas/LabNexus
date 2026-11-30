@@ -5,8 +5,10 @@ import com.campus.lab_resource_platform.booking.entity.BookingStatus;
 import com.campus.lab_resource_platform.booking.repository.BookingRepository;
 import com.campus.lab_resource_platform.college.entity.College;
 import com.campus.lab_resource_platform.college.repository.CollegeRepository;
+import com.campus.lab_resource_platform.notification.service.NotificationService;
 import com.campus.lab_resource_platform.user.entity.User;
 import com.campus.lab_resource_platform.user.repository.UserRepository;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,14 +29,17 @@ public class AdminBookingController {
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
     private final CollegeRepository collegeRepository;
+    private final NotificationService notificationService;
 
     public AdminBookingController(
             BookingRepository bookingRepository,
             UserRepository userRepository,
-            CollegeRepository collegeRepository) {
+            CollegeRepository collegeRepository,
+            @Lazy NotificationService notificationService) {
         this.bookingRepository = bookingRepository;
         this.userRepository = userRepository;
         this.collegeRepository = collegeRepository;
+        this.notificationService = notificationService;
     }
 
     public record AdminBookingDto(
@@ -141,7 +146,22 @@ public class AdminBookingController {
         booking.setStatus(BookingStatus.CONFIRMED);
         booking.setApprover(admin);
         booking.setApprovedAt(Instant.now());
-        bookingRepository.save(booking);
+        Booking saved = bookingRepository.save(booking);
+
+        if (notificationService != null && saved.getUser() != null) {
+            try {
+                notificationService.createNotification(
+                        saved.getUser().getId(),
+                        "BOOKING_CONFIRMED",
+                        "Booking Confirmed",
+                        "Your booking for " + (saved.getEquipment() != null ? saved.getEquipment().getName() : "equipment")
+                                + " has been approved by administrator.",
+                        "BOOKING",
+                        saved.getId()
+                );
+            } catch (Exception ignored) {}
+        }
+
         return ResponseEntity.noContent().build();
     }
 
@@ -156,8 +176,24 @@ public class AdminBookingController {
 
         booking.setStatus(BookingStatus.CANCELLED);
         booking.setApprover(admin);
-        booking.setRejectionReason(body != null && body.reason() != null ? body.reason().trim() : "Rejected by system administrator");
-        bookingRepository.save(booking);
+        String reason = body != null && body.reason() != null ? body.reason().trim() : "Rejected by system administrator";
+        booking.setRejectionReason(reason);
+        Booking saved = bookingRepository.save(booking);
+
+        if (notificationService != null && saved.getUser() != null) {
+            try {
+                notificationService.createNotification(
+                        saved.getUser().getId(),
+                        "BOOKING_REJECTED",
+                        "Booking Rejected",
+                        "Your booking for " + (saved.getEquipment() != null ? saved.getEquipment().getName() : "equipment")
+                                + " was rejected: " + reason,
+                        "BOOKING",
+                        saved.getId()
+                );
+            } catch (Exception ignored) {}
+        }
+
         return ResponseEntity.noContent().build();
     }
 
@@ -172,8 +208,24 @@ public class AdminBookingController {
 
         booking.setStatus(BookingStatus.CANCELLED);
         booking.setCancelledAt(Instant.now());
-        booking.setCancellationReason(body != null && body.reason() != null ? body.reason().trim() : "Cancelled by system administrator");
-        bookingRepository.save(booking);
+        String reason = body != null && body.reason() != null ? body.reason().trim() : "Cancelled by system administrator";
+        booking.setCancellationReason(reason);
+        Booking saved = bookingRepository.save(booking);
+
+        if (notificationService != null && saved.getUser() != null) {
+            try {
+                notificationService.createNotification(
+                        saved.getUser().getId(),
+                        "BOOKING_CANCELLED",
+                        "Booking Cancelled",
+                        "Your booking for " + (saved.getEquipment() != null ? saved.getEquipment().getName() : "equipment")
+                                + " was cancelled: " + reason,
+                        "BOOKING",
+                        saved.getId()
+                );
+            } catch (Exception ignored) {}
+        }
+
         return ResponseEntity.noContent().build();
     }
 }
