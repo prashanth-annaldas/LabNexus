@@ -32,7 +32,7 @@ public class BookingHistory {
     private BookingStatus newStatus;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "changed_by_id", nullable = true)
+    @JoinColumn(name = "changed_by_user_id", nullable = true)
     private User changedBy;
 
     @Column(name = "timestamp", nullable = false)

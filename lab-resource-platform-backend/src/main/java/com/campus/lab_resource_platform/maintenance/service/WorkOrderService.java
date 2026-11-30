@@ -33,6 +33,7 @@ import java.time.*;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import com.campus.lab_resource_platform.maintenance.dto.TechnicianOptionDto;
 
 @Service
 public class WorkOrderService {
@@ -293,6 +294,46 @@ public class WorkOrderService {
                 .totalConflictedBookings(conflicts.size())
                 .conflictedBookings(conflicts)
                 .build();
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<TechnicianOptionDto> getEligibleTechnicians(
+            Long workOrderId,
+            String userEmail
+    ) {
+        User manager = getUserByEmail(userEmail);
+
+        WorkOrder workOrder = workOrderRepository.findById(workOrderId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Work order not found"));
+
+        validateLabManagerOfEquipment(manager, workOrder.getEquipment());
+
+        Long equipmentInstitutionId =
+                workOrder.getEquipment().getInstitutionId() != null
+                        ? workOrder.getEquipment().getInstitutionId()
+                        : workOrder.getEquipment().getCollegeId();
+
+        return userRepository.findAll().stream()
+                .filter(User::isActive)
+                .filter(user -> user.getRole() == User.Role.LAB_TECHNICIAN)
+                .filter(user -> {
+                    Long technicianInstitutionId =
+                            user.getInstitutionId() != null
+                                    ? user.getInstitutionId()
+                                    : user.getCollegeId();
+
+                    return equipmentInstitutionId == null
+                            || technicianInstitutionId == null
+                            || equipmentInstitutionId.equals(technicianInstitutionId);
+                })
+                .map(user -> new TechnicianOptionDto(
+                        user.getId(),
+                        user.getFullName(),
+                        user.getEmail()
+                ))
+                .toList();
     }
 
     @Transactional

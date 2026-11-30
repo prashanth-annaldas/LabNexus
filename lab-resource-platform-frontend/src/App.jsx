@@ -45,6 +45,9 @@ import LabManagerDashboard from "./pages/dashboards/LabManagerDashboard";
 import DepartmentHeadDashboard from "./pages/dashboards/DepartmentHeadDashboard";
 import InstitutionAdminDashboard from "./pages/dashboards/InstitutionAdminDashboard";
 import SystemAdminDashboard from "./pages/dashboards/SystemAdminDashboard";
+import WorkOrders from "./pages/maintenance/WorkOrders";
+import CreateWorkOrder from "./pages/maintenance/CreateWorkOrder";
+import WorkOrderDetails from "./pages/maintenance/WorkOrderDetails";
 
 import "./App.css";
 import "./components/dashboard/Dashboard.css";
@@ -252,6 +255,46 @@ function AppRoutes() {
                       ]}
                   >
                       <SharingAgreements />
+                  </ProtectedRoute>
+              }
+          />
+          {/* Maintenance Work Orders */}
+          <Route
+              path="maintenance/work-orders"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "LAB_TECHNICIAN",
+                          "LAB_MANAGER",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR"
+                      ]}
+                  >
+                      <WorkOrders />
+                  </ProtectedRoute>
+              }
+          />
+          <Route
+              path="maintenance/work-orders/new"
+              element={
+                  <ProtectedRoute allowedRoles={["LAB_MANAGER"]}>
+                      <CreateWorkOrder />
+                  </ProtectedRoute>
+              }
+          />
+          <Route
+              path="maintenance/work-orders/:id"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "LAB_TECHNICIAN",
+                          "LAB_MANAGER",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR"
+                      ]}
+                  >
+                      <WorkOrderDetails />
                   </ProtectedRoute>
               }
           />
