@@ -14,6 +14,7 @@ import {
   FiHome,
   FiLayers,
   FiClipboard,
+    FiCreditCard,
   FiCalendar,
   FiActivity,
   FiBarChart2,
@@ -784,6 +785,18 @@ function DashboardLayout() {
         <FiTool size={17} />
     </span>
                       <span className="nav-text">Maintenance Requests</span>
+                    </NavLink>
+                    <NavLink
+                        to="/dashboard/billing"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                    >
+  <span className="nav-icon">
+    <FiCreditCard size={17} />
+  </span>
+                      <span className="nav-text">Cost & Billing</span>
                     </NavLink>
 
                     <NavLink

@@ -22,16 +22,17 @@ public interface UsageChargeRepository extends JpaRepository<UsageCharge, Long> 
 
     Page<UsageCharge> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
+
     @Query("""
-        SELECT c FROM UsageCharge c
-        WHERE c.institutionId = :institutionId
-          AND (:chargeType IS NULL OR c.chargeType = :chargeType)
-          AND (:departmentId IS NULL OR c.departmentId = :departmentId)
-          AND (:equipmentId IS NULL OR c.equipment.id = :equipmentId)
-          AND (:startDate IS NULL OR c.createdAt >= :startDate)
-          AND (:endDate IS NULL OR c.createdAt <= :endDate)
-        ORDER BY c.createdAt DESC
-    """)
+    SELECT c FROM UsageCharge c
+    WHERE c.institutionId = :institutionId
+      AND c.chargeType = COALESCE(:chargeType, c.chargeType)
+      AND c.departmentId = COALESCE(:departmentId, c.departmentId)
+      AND c.equipment.id = COALESCE(:equipmentId, c.equipment.id)
+      AND c.createdAt >= COALESCE(:startDate, c.createdAt)
+      AND c.createdAt <= COALESCE(:endDate, c.createdAt)
+    ORDER BY c.createdAt DESC
+""")
     Page<UsageCharge> findByInstitutionWithFilters(
             @Param("institutionId") Long institutionId,
             @Param("chargeType") ChargeType chargeType,
@@ -43,17 +44,18 @@ public interface UsageChargeRepository extends JpaRepository<UsageCharge, Long> 
     );
 
     @Query("""
-        SELECT c FROM UsageCharge c
-        WHERE c.institutionId = :institutionId
-          AND (:startDate IS NULL OR c.createdAt >= :startDate)
-          AND (:endDate IS NULL OR c.createdAt <= :endDate)
-        ORDER BY c.createdAt DESC
-    """)
+    SELECT c FROM UsageCharge c
+    WHERE c.institutionId = :institutionId
+      AND c.createdAt >= COALESCE(:startDate, c.createdAt)
+      AND c.createdAt <= COALESCE(:endDate, c.createdAt)
+    ORDER BY c.createdAt DESC
+""")
     List<UsageCharge> findAllByInstitutionInPeriod(
             @Param("institutionId") Long institutionId,
             @Param("startDate") Instant startDate,
             @Param("endDate") Instant endDate
     );
+
 
     @Query("""
         SELECT c FROM UsageCharge c

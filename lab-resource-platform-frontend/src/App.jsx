@@ -54,6 +54,7 @@ import MaintenanceRequests from "./pages/maintenance/MaintenanceRequests";
 import CalibrationDashboard from "./pages/calibration/CalibrationDashboard";
 import CalibrationRecords from "./pages/calibration/CalibrationRecords";
 import TechnicianTasks from "./pages/calibration/TechnicianTasks";
+import CostBillingPage from "./pages/billing/CostBillingPage";
 
 import "./App.css";
 import "./components/dashboard/Dashboard.css";
@@ -375,6 +376,23 @@ function AppRoutes() {
               element={
                   <ProtectedRoute allowedRoles={["LAB_TECHNICIAN"]}>
                       <TechnicianTasks />
+                  </ProtectedRoute>
+              }
+          />
+          <Route
+              path="billing"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "LAB_MANAGER",
+                          "LAB_TECHNICIAN",
+
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR",
+                      ]}
+                  >
+                      <CostBillingPage />
                   </ProtectedRoute>
               }
           />
