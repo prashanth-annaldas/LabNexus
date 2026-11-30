@@ -68,4 +68,9 @@ public interface UsageChargeRepository extends JpaRepository<UsageCharge, Long> 
             @Param("startDate") Instant startDate,
             @Param("endDate") Instant endDate
     );
+    List<UsageCharge> findByChargeTypeAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+            ChargeType chargeType,
+            Instant startDate,
+            Instant endDate
+    );
 }
