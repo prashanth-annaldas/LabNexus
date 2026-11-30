@@ -51,6 +51,10 @@ import WorkOrderDetails from "./pages/maintenance/WorkOrderDetails";
 import MaintenanceDashboard from "./pages/maintenance/MaintenanceDashboard";
 import MaintenanceRequests from "./pages/maintenance/MaintenanceRequests";
 
+import CalibrationDashboard from "./pages/calibration/CalibrationDashboard";
+import CalibrationRecords from "./pages/calibration/CalibrationRecords";
+import TechnicianTasks from "./pages/calibration/TechnicianTasks";
+
 import "./App.css";
 import "./components/dashboard/Dashboard.css";
 import TechnicianAccessRequest from "./pages/auth/TechnicianAccessRequest";
@@ -329,6 +333,48 @@ function AppRoutes() {
                       ]}
                   >
                       <MaintenanceRequests />
+                  </ProtectedRoute>
+              }
+          />
+          {/* Calibration */}
+          <Route
+              path="calibration"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "LAB_MANAGER",
+                          "LAB_TECHNICIAN",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR"
+                      ]}
+                  >
+                      <CalibrationDashboard />
+                  </ProtectedRoute>
+              }
+          />
+
+          <Route
+              path="calibration/records"
+              element={
+                  <ProtectedRoute
+                      allowedRoles={[
+                          "LAB_MANAGER",
+                          "DEPARTMENT_HEAD",
+                          "INSTITUTION_ADMINISTRATOR",
+                          "SYSTEM_ADMINISTRATOR"
+                      ]}
+                  >
+                      <CalibrationRecords />
+                  </ProtectedRoute>
+              }
+          />
+
+          <Route
+              path="calibration/tasks"
+              element={
+                  <ProtectedRoute allowedRoles={["LAB_TECHNICIAN"]}>
+                      <TechnicianTasks />
                   </ProtectedRoute>
               }
           />

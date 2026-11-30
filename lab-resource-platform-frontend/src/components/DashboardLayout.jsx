@@ -741,6 +741,22 @@ function DashboardLayout() {
                     </NavLink>
 
                     <p className="sidebar-section-label">OPERATIONS</p>
+                    {/* Calibration */}
+                    {!isStudent && (
+                        <NavLink
+                            to="/dashboard/calibration"
+                            className={({ isActive }) =>
+                                `sidebar-nav-item ${isActive ? "active" : ""}`
+                            }
+                            onClick={() => setMobileOpen(false)}
+                            title="Calibration Management"
+                        >
+        <span className="nav-icon" aria-hidden="true">
+            <FiActivity size={17} />
+        </span>
+                          <span className="nav-text">Calibration</span>
+                        </NavLink>
+                    )}
 
                     {/* Maintenance & Work Orders */}
                     <NavLink
