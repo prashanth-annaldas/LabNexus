@@ -54,6 +54,11 @@ public class UsageCharge {
     @Enumerated(EnumType.STRING)
     @Column(name = "charge_type", nullable = false, length = 30)
     private ChargeType chargeType;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(name = "invoice_status", nullable = false, length = 20)
+    @Builder.Default
+    private InvoiceChargeStatus invoiceStatus = InvoiceChargeStatus.PENDING;
 
     @Column(name = "hourly_rate_snapshot", nullable = false, precision = 12, scale = 2)
     private BigDecimal hourlyRateSnapshot;

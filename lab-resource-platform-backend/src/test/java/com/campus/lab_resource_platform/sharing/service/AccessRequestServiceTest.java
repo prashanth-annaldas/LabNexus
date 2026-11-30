@@ -344,6 +344,7 @@ public class AccessRequestServiceTest {
         when(requestRepository.findByOwnerInstitutionIdAndStatusInOrderByCreatedAtDesc(
                 eq(2L),
                 eq(List.of(
+                        AccessRequestStatus.PENDING,
                         AccessRequestStatus.FORWARDED,
                         AccessRequestStatus.APPROVED,
                         AccessRequestStatus.REJECTED
@@ -359,6 +360,7 @@ public class AccessRequestServiceTest {
         verify(requestRepository).findByOwnerInstitutionIdAndStatusInOrderByCreatedAtDesc(
                 eq(2L),
                 eq(List.of(
+                        AccessRequestStatus.PENDING,
                         AccessRequestStatus.FORWARDED,
                         AccessRequestStatus.APPROVED,
                         AccessRequestStatus.REJECTED

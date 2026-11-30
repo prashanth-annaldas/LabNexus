@@ -22,8 +22,10 @@ import com.campus.lab_resource_platform.maintenance.entity.MaintenanceRequest;
 import com.campus.lab_resource_platform.maintenance.repository.*;
 import com.campus.lab_resource_platform.sharing.event.ReleasedTimeEvent;
 import com.campus.lab_resource_platform.user.entity.User;
+import com.campus.lab_resource_platform.notification.service.NotificationService;
 import com.campus.lab_resource_platform.user.repository.UserRepository;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -51,6 +53,7 @@ public class WorkOrderService {
     private final WaitlistRepository waitlistRepository;
     private final UserRepository userRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final NotificationService notificationService;
 
     public WorkOrderService(
             WorkOrderRepository workOrderRepository,
@@ -64,7 +67,8 @@ public class WorkOrderService {
             BookingHistoryRepository bookingHistoryRepository,
             WaitlistRepository waitlistRepository,
             UserRepository userRepository,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher,
+            @Lazy NotificationService notificationService) {
         this.workOrderRepository = workOrderRepository;
         this.serviceLogRepository = serviceLogRepository;
         this.equipmentRepository = equipmentRepository;
@@ -77,6 +81,7 @@ public class WorkOrderService {
         this.waitlistRepository = waitlistRepository;
         this.userRepository = userRepository;
         this.eventPublisher = eventPublisher;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -160,6 +165,26 @@ public class WorkOrderService {
                 .timestamp(Instant.now())
                 .build();
         serviceLogRepository.save(log);
+
+        if (notificationService != null && technician != null) {
+            try {
+                String title = saved.getType() == WorkOrderType.PREVENTIVE
+                        ? "Preventive Maintenance Work Order Assigned"
+                        : (saved.getType() == WorkOrderType.CALIBRATION
+                        ? "Calibration Work Order Assigned"
+                        : "Work Order Assigned");
+
+                notificationService.createNotification(
+                        technician.getId(),
+                        "WORK_ORDER_CREATED",
+                        title,
+                        "Work order " + saved.getWorkOrderNumber() + " for equipment "
+                                + equipment.getName() + " has been assigned to you.",
+                        "WORK_ORDER",
+                        saved.getId()
+                );
+            } catch (Exception ignored) {}
+        }
 
         return saved;
     }

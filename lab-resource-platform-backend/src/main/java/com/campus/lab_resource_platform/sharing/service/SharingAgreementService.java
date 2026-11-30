@@ -12,11 +12,13 @@ import com.campus.lab_resource_platform.sharing.entity.AgreementStatus;
 import com.campus.lab_resource_platform.sharing.entity.GrantStatus;
 import com.campus.lab_resource_platform.sharing.entity.SharingAgreement;
 import com.campus.lab_resource_platform.sharing.event.ReleasedTimeEvent;
+import com.campus.lab_resource_platform.notification.service.NotificationService;
 import com.campus.lab_resource_platform.sharing.repository.AccessGrantRepository;
 import com.campus.lab_resource_platform.sharing.repository.SharingAgreementRepository;
 import com.campus.lab_resource_platform.user.entity.User;
 import com.campus.lab_resource_platform.user.repository.UserRepository;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -43,6 +45,7 @@ public class SharingAgreementService {
     private final UserRepository userRepository;
     private final InstitutionService institutionService;
     private final ApplicationEventPublisher eventPublisher;
+    private final NotificationService notificationService;
 
     public SharingAgreementService(
             SharingAgreementRepository agreementRepository,
@@ -50,13 +53,15 @@ public class SharingAgreementService {
             BookingRepository bookingRepository,
             UserRepository userRepository,
             InstitutionService institutionService,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher,
+            @Lazy NotificationService notificationService) {
         this.agreementRepository = agreementRepository;
         this.grantRepository = grantRepository;
         this.bookingRepository = bookingRepository;
         this.userRepository = userRepository;
         this.institutionService = institutionService;
         this.eventPublisher = eventPublisher;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -198,6 +203,25 @@ public class SharingAgreementService {
             ));
         }
 
+        if (notificationService != null) {
+            try {
+                for (AccessGrant grant : agreement.getGrants()) {
+                    if (grant.getUser() != null) {
+                        notificationService.createNotification(
+                                grant.getUser().getId(),
+                                "AGREEMENT_REVOKED",
+                                "Sharing Agreement Revoked",
+                                "Sharing agreement #" + agreement.getId() + " for equipment "
+                                        + (agreement.getEquipment() != null ? agreement.getEquipment().getName() : "")
+                                        + " has been revoked: " + dto.getReason().trim(),
+                                "SHARING_AGREEMENT",
+                                agreement.getId()
+                        );
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
         return toResponse(agreement);
     }
 
@@ -255,6 +279,22 @@ public class SharingAgreementService {
                     LocalDateTime.ofInstant(b.getEndTime(), IST_ZONE),
                     b.getCancellationReason()
             ));
+        }
+
+        if (notificationService != null && grant.getUser() != null) {
+            try {
+                notificationService.createNotification(
+                        grant.getUser().getId(),
+                        "GRANT_REVOKED",
+                        "Access Grant Revoked",
+                        "Your access grant for equipment "
+                                + (grant.getAgreement() != null && grant.getAgreement().getEquipment() != null
+                                ? grant.getAgreement().getEquipment().getName() : "")
+                                + " has been revoked: " + dto.getReason().trim(),
+                        "ACCESS_GRANT",
+                        grant.getId()
+                );
+            } catch (Exception ignored) {}
         }
 
         return toGrantResponse(savedGrant);
