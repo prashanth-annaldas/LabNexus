@@ -13,6 +13,7 @@ import {
     FiX,
 } from "react-icons/fi";
 import api from "../../services/api";
+import InvoiceManagement from "./InvoiceManagement";
 
 const money = (value) =>
     new Intl.NumberFormat("en-IN", {
@@ -68,12 +69,6 @@ export default function CostBillingPage() {
     const [chargebackLoading, setChargebackLoading] = useState(false);
     const [chargebackError, setChargebackError] = useState("");
     const [chargebackMessage, setChargebackMessage] = useState("");
-    const [showChargebackForm, setShowChargebackForm] = useState(false);
-    const [savingChargeback, setSavingChargeback] = useState(false);
-    const [chargebackForm, setChargebackForm] = useState({
-        usageChargeId: "",
-        reason: "",
-    });
 
     const loadData = async () => {
         setLoading(true);
@@ -151,34 +146,6 @@ export default function CostBillingPage() {
             setChargebackError(
                 err.response?.data?.message || `Unable to ${action} chargeback.`
             );
-        }
-    };
-    const handleChargebackSubmit = async (event) => {
-        event.preventDefault();
-        setSavingChargeback(true);
-        setChargebackError("");
-        setChargebackMessage("");
-
-        try {
-            await api.post("/api/billing/chargebacks", {
-                usageChargeId: Number(chargebackForm.usageChargeId),
-                reason: chargebackForm.reason.trim(),
-            });
-
-            setChargebackMessage("Chargeback submitted successfully.");
-            setChargebackForm({
-                usageChargeId: "",
-                reason: "",
-            });
-            setShowChargebackForm(false);
-
-            await loadChargebacks();
-        } catch (err) {
-            setChargebackError(
-                err.response?.data?.message || "Unable to submit chargeback."
-            );
-        } finally {
-            setSavingChargeback(false);
         }
     };
 
@@ -790,16 +757,6 @@ export default function CostBillingPage() {
                                     <p>Review usage charges submitted for financial adjustment.</p>
                                 </div>
                                 <button
-                                    className="billing-button primary"
-                                    onClick={() => {
-                                        setChargebackError("");
-                                        setChargebackMessage("");
-                                        setShowChargebackForm(true);
-                                    }}
-                                >
-                                    Raise Chargeback
-                                </button>
-                                <button
                                     className="billing-button secondary"
                                     onClick={loadChargebacks}
                                     disabled={chargebackLoading}
@@ -814,84 +771,6 @@ export default function CostBillingPage() {
                             {chargebackError && (
                                 <div className="billing-error">{chargebackError}</div>
                             )}
-                            {showChargebackForm && (
-                                <div className="billing-modal-overlay">
-                                    <div className="billing-modal">
-                                        <div className="billing-modal-header">
-                                            <div>
-                                                <h2>Raise Chargeback</h2>
-                                                <p>Submit a usage charge for financial review.</p>
-                                            </div>
-
-                                            <button
-                                                className="billing-icon-button"
-                                                onClick={() => setShowChargebackForm(false)}
-                                                aria-label="Close"
-                                                type="button"
-                                            >
-                                                <FiX />
-                                            </button>
-                                        </div>
-
-                                        <form onSubmit={handleChargebackSubmit}>
-                                            <label>Usage Charge</label>
-                                            <select
-                                                required
-                                                value={chargebackForm.usageChargeId}
-                                                onChange={(event) =>
-                                                    setChargebackForm({
-                                                        ...chargebackForm,
-                                                        usageChargeId: event.target.value,
-                                                    })
-                                                }
-                                            >
-                                                <option value="">Select a usage charge</option>
-
-                                                {charges.map((charge) => (
-                                                    <option key={charge.id} value={charge.id}>
-                                                        Charge #{charge.id} —{" "}
-                                                        {charge.equipmentName || "Equipment"} —{" "}
-                                                        {money(charge.totalCharge)}
-                                                    </option>
-                                                ))}
-                                            </select>
-
-                                            <label>Reason</label>
-                                            <textarea
-                                                required
-                                                maxLength={500}
-                                                rows={4}
-                                                placeholder="Explain why this charge needs review"
-                                                value={chargebackForm.reason}
-                                                onChange={(event) =>
-                                                    setChargebackForm({
-                                                        ...chargebackForm,
-                                                        reason: event.target.value,
-                                                    })
-                                                }
-                                            />
-
-                                            <div className="billing-modal-actions">
-                                                <button
-                                                    type="button"
-                                                    className="billing-button secondary"
-                                                    onClick={() => setShowChargebackForm(false)}
-                                                >
-                                                    Cancel
-                                                </button>
-
-                                                <button
-                                                    type="submit"
-                                                    className="billing-button primary"
-                                                    disabled={savingChargeback || charges.length === 0}
-                                                >
-                                                    {savingChargeback ? "Submitting..." : "Submit Chargeback"}
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            )}
 
                             {chargebackLoading ? (
                                 <div className="billing-loading">Loading chargebacks...</div>
@@ -905,7 +784,6 @@ export default function CostBillingPage() {
                                             <th>Amount</th>
                                             <th>Reason</th>
                                             <th>Requested By</th>
-                                            <th>Reviewed By</th>
                                             <th>Status</th>
                                             <th>Date</th>
                                             <th>Actions</th>
@@ -914,7 +792,7 @@ export default function CostBillingPage() {
                                         <tbody>
                                         {chargebacks.length === 0 ? (
                                             <tr>
-                                                <td colSpan="9" className="billing-empty">
+                                                <td colSpan="8" className="billing-empty">
                                                     No chargeback records found.
                                                 </td>
                                             </tr>
@@ -926,9 +804,6 @@ export default function CostBillingPage() {
                                                     <td className="billing-amount">{money(item.amount)}</td>
                                                     <td>{item.reason || "—"}</td>
                                                     <td>{item.requestedByName || "—"}</td>
-                                                    <td>
-                                                        {item.reviewedByName || "—"}
-                                                    </td>
                                                     <td>
                                                             <span className={`billing-status ${String(item.status || "").toLowerCase()}`}>
                                                                 {item.status || "—"}
@@ -970,81 +845,8 @@ export default function CostBillingPage() {
                         </div>
                     )}
 
-                    {activeTab === "invoices" && (
-                        <>
-                            <div className="billing-section-heading">
-                                <div>
-                                    <h2>Billing statements</h2>
-                                    <p>
-                                        Review recorded charges and export a statement for
-                                        accounting purposes.
-                                    </p>
-                                </div>
-                                <button
-                                    className="billing-button primary"
-                                    onClick={() => downloadStatement(filteredCharges)}
-                                >
-                                    <FiDownload /> Export statement
-                                </button>
-                            </div>
+                    {activeTab === "invoices" && <InvoiceManagement />}
 
-                            <div className="billing-notice">
-                                <FiFileText />
-                                <div>
-                                    <strong>Statement preview</strong>
-                                    <p>
-                                        These records are based on completed usage charges.
-                                        Official invoice creation and payment tracking require a
-                                        dedicated invoice backend service.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="billing-panel">
-                                <div className="billing-panel-heading">
-                                    <div>
-                                        <h3>Charge statement</h3>
-                                        <p>
-                                            {filteredCharges.length} records displayed
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="billing-toolbar">
-                                    <div className="billing-search">
-                                        <FiSearch />
-                                        <input
-                                            placeholder="Search equipment, department or user..."
-                                            value={search}
-                                            onChange={(event) => setSearch(event.target.value)}
-                                        />
-                                    </div>
-                                    <select
-                                        className="billing-select"
-                                        value={chargeFilter}
-                                        onChange={(event) => setChargeFilter(event.target.value)}
-                                    >
-                                        <option value="ALL">All charge types</option>
-                                        <option value="INTERNAL">Internal</option>
-                                        <option value="EXTERNAL">External</option>
-                                        <option value="UNASSIGNED">Unassigned</option>
-                                    </select>
-                                </div>
-                                {renderChargesTable(filteredCharges)}
-                                <div className="billing-statement-total">
-                                    <span>Displayed statement total</span>
-                                    <strong>
-                                        {money(
-                                            filteredCharges.reduce(
-                                                (sum, charge) =>
-                                                    sum + Number(charge.totalCharge || 0),
-                                                0
-                                            )
-                                        )}
-                                    </strong>
-                                </div>
-                            </div>
-                        </>
-                    )}
                 </>
             )}
 

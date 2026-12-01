@@ -11,6 +11,7 @@ import com.campus.lab_resource_platform.billing.repository.InvoiceItemRepository
 import com.campus.lab_resource_platform.billing.repository.InvoiceRepository;
 import com.campus.lab_resource_platform.billing.repository.UsageChargeRepository;
 
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,7 +48,10 @@ public class InvoiceService {
         this.usageChargeRepository = usageChargeRepository;
     }
 
-    // Generate monthly consolidated invoices
+    // ==========================================
+    // GENERATE MONTHLY CONSOLIDATED INVOICES
+    // ==========================================
+
     @Transactional
     public List<Invoice> generateMonthlyInvoices(
             Long ownerInstitutionId,
@@ -70,7 +74,6 @@ public class InvoiceService {
                 .atStartOfDay(IST)
                 .toInstant();
 
-        // Fetch external usage charges for the selected month
         List<UsageCharge> externalCharges =
                 usageChargeRepository
                         .findByChargeTypeAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
@@ -79,7 +82,6 @@ public class InvoiceService {
                                 endDate
                         );
 
-        // Keep charges belonging to this equipment-owning institution
         List<UsageCharge> ownerCharges = externalCharges.stream()
                 .filter(charge ->
                         Objects.equals(
@@ -97,7 +99,6 @@ public class InvoiceService {
                         ))
                 .toList();
 
-        // Group charges by partner institution
         Map<Long, List<UsageCharge>> chargesByPartner =
                 ownerCharges.stream()
                         .collect(Collectors.groupingBy(
@@ -125,14 +126,13 @@ public class InvoiceService {
                             month
                     ));
 
-            // Issued or paid invoices must not be modified
+            // Only draft invoices can be updated
             if (invoice.getStatus() != InvoiceStatus.DRAFT) {
                 continue;
             }
 
             for (UsageCharge charge : entry.getValue()) {
 
-                // Prevent duplicate invoice items
                 if (invoiceItemRepository.existsByUsageChargeId(
                         charge.getId())) {
                     continue;
@@ -160,7 +160,6 @@ public class InvoiceService {
                 invoice.getItems().add(item);
             }
 
-            // Calculate invoice subtotal and total
             BigDecimal subtotal = invoice.getItems().stream()
                     .map(InvoiceItem::getAmount)
                     .filter(Objects::nonNull)
@@ -175,7 +174,10 @@ public class InvoiceService {
         return generatedInvoices;
     }
 
-    // Create a new draft invoice
+    // ==========================================
+    // CREATE DRAFT INVOICE
+    // ==========================================
+
     private Invoice createDraftInvoice(
             Long ownerInstitutionId,
             Long partnerInstitutionId,
@@ -188,7 +190,9 @@ public class InvoiceService {
                 "INV-%d-%d-%s",
                 ownerInstitutionId,
                 partnerInstitutionId,
-                period.format(DateTimeFormatter.ofPattern("yyyyMM"))
+                period.format(
+                        DateTimeFormatter.ofPattern("yyyyMM")
+                )
         );
 
         LocalDate invoiceDate = LocalDate.now(IST);
@@ -208,7 +212,10 @@ public class InvoiceService {
                 .build();
     }
 
-    // Get partner institution ID
+    // ==========================================
+    // GET PARTNER INSTITUTION
+    // ==========================================
+
     private Long getPartnerInstitutionId(UsageCharge charge) {
 
         if (charge.getUser().getInstitutionId() != null) {
@@ -218,7 +225,10 @@ public class InvoiceService {
         return charge.getUser().getCollegeId();
     }
 
-    // Get invoices issued by an institution
+    // ==========================================
+    // GET ISSUED INVOICES
+    // ==========================================
+
     @Transactional(readOnly = true)
     public List<Invoice> getInvoicesIssuedByInstitution(
             Long institutionId) {
@@ -229,7 +239,10 @@ public class InvoiceService {
                 );
     }
 
-    // Get invoices received by an institution
+    // ==========================================
+    // GET RECEIVED INVOICES
+    // ==========================================
+
     @Transactional(readOnly = true)
     public List<Invoice> getInvoicesReceivedByInstitution(
             Long institutionId) {
@@ -240,7 +253,10 @@ public class InvoiceService {
                 );
     }
 
-    // Get invoice by ID
+    // ==========================================
+    // GET INVOICE BY ID
+    // ==========================================
+
     @Transactional(readOnly = true)
     public Invoice getInvoiceById(Long invoiceId) {
 
@@ -251,7 +267,10 @@ public class InvoiceService {
                         ));
     }
 
-    // Issue a draft invoice
+    // ==========================================
+    // ISSUE INVOICE
+    // ==========================================
+
     @Transactional
     public Invoice issueInvoice(Long invoiceId) {
 
@@ -262,12 +281,21 @@ public class InvoiceService {
                     "Only draft invoices can be issued");
         }
 
+        if (invoice.getItems() == null ||
+                invoice.getItems().isEmpty()) {
+            throw new IllegalStateException(
+                    "Cannot issue an invoice without items");
+        }
+
         invoice.setStatus(InvoiceStatus.ISSUED);
 
         return invoiceRepository.save(invoice);
     }
 
-    // Mark an invoice as paid
+    // ==========================================
+    // MARK INVOICE AS PAID
+    // ==========================================
+
     @Transactional
     public Invoice markInvoiceAsPaid(Long invoiceId) {
 
@@ -286,7 +314,10 @@ public class InvoiceService {
         return invoiceRepository.save(invoice);
     }
 
-    // Cancel a draft invoice
+    // ==========================================
+    // CANCEL DRAFT INVOICE
+    // ==========================================
+
     @Transactional
     public Invoice cancelInvoice(Long invoiceId) {
 
@@ -300,5 +331,33 @@ public class InvoiceService {
         invoice.setStatus(InvoiceStatus.CANCELLED);
 
         return invoiceRepository.save(invoice);
+    }
+
+    // ==========================================
+    // AUTOMATIC OVERDUE DETECTION
+    // Runs daily at 1:00 AM IST
+    // ==========================================
+
+    @Scheduled(cron = "0 0 1 * * *", zone = "Asia/Kolkata")
+    @Transactional
+    public void updateOverdueInvoices() {
+
+        LocalDate today = LocalDate.now(IST);
+
+        List<Invoice> issuedInvoices =
+                invoiceRepository.findByStatus(
+                        InvoiceStatus.ISSUED
+                );
+
+        for (Invoice invoice : issuedInvoices) {
+
+            if (invoice.getDueDate() != null &&
+                    invoice.getDueDate().isBefore(today)) {
+
+                invoice.setStatus(InvoiceStatus.OVERDUE);
+
+                invoiceRepository.save(invoice);
+            }
+        }
     }
 }
