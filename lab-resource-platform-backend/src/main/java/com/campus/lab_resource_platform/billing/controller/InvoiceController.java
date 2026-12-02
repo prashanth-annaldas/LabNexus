@@ -1,24 +1,18 @@
 
 package com.campus.lab_resource_platform.billing.controller;
 
-import com.campus.lab_resource_platform.billing.dto.InvoiceDetailResponse;
-import com.campus.lab_resource_platform.billing.dto.InvoiceGenerationRequest;
+import com.campus.lab_resource_platform.billing.dto.InvoiceItemResponse;
 import com.campus.lab_resource_platform.billing.dto.InvoiceResponse;
-import com.campus.lab_resource_platform.billing.entity.InvoiceStatus;
+
+import com.campus.lab_resource_platform.billing.entity.Invoice;
+import com.campus.lab_resource_platform.billing.entity.InvoiceItem;
+
 import com.campus.lab_resource_platform.billing.service.InvoiceService;
-import com.campus.lab_resource_platform.billing.dto.FinancialSummaryResponse;
 
-import jakarta.validation.Valid;
-
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.time.Instant;
 
 @RestController
 @RequestMapping("/api/billing/invoices")
@@ -30,98 +24,140 @@ public class InvoiceController {
         this.invoiceService = invoiceService;
     }
 
-    @PostMapping("/drafts")
-    public ResponseEntity<List<InvoiceResponse>> generateDraftInvoices(
-            @Valid @RequestBody InvoiceGenerationRequest request,
-            Authentication authentication) {
+    // Generate monthly invoices
+    @PostMapping("/generate")
+    public ResponseEntity<List<InvoiceResponse>> generateMonthlyInvoices(
+            @RequestParam Long ownerInstitutionId,
+            @RequestParam int year,
+            @RequestParam int month) {
 
-        return ResponseEntity.ok(
-                invoiceService.generateDraftInvoices(
-                        request, authentication.getName()));
+        List<Invoice> invoices =
+                invoiceService.generateMonthlyInvoices(
+                        ownerInstitutionId,
+                        year,
+                        month
+                );
+
+        List<InvoiceResponse> response = invoices.stream()
+                .map(this::mapToResponse)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
+    // Get invoices issued by an institution
     @GetMapping("/issued")
-    public ResponseEntity<Page<InvoiceResponse>> getIssuedInvoices(
-            @RequestParam(required = false) InvoiceStatus status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            Authentication authentication) {
+    public ResponseEntity<List<InvoiceResponse>> getIssuedInvoices(
+            @RequestParam Long institutionId) {
 
-        Pageable pageable = PageRequest.of(page, size);
+        List<InvoiceResponse> response =
+                invoiceService
+                        .getInvoicesIssuedByInstitution(institutionId)
+                        .stream()
+                        .map(this::mapToResponse)
+                        .toList();
 
-        return ResponseEntity.ok(
-                invoiceService.getIssuedInvoices(
-                        status, authentication.getName(), pageable));
+        return ResponseEntity.ok(response);
     }
 
+    // Get invoices received by an institution
     @GetMapping("/received")
-    public ResponseEntity<Page<InvoiceResponse>> getReceivedInvoices(
-            @RequestParam(required = false) InvoiceStatus status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            Authentication authentication) {
+    public ResponseEntity<List<InvoiceResponse>> getReceivedInvoices(
+            @RequestParam Long institutionId) {
 
-        Pageable pageable = PageRequest.of(page, size);
+        List<InvoiceResponse> response =
+                invoiceService
+                        .getInvoicesReceivedByInstitution(institutionId)
+                        .stream()
+                        .map(this::mapToResponse)
+                        .toList();
 
-        return ResponseEntity.ok(
-                invoiceService.getReceivedInvoices(
-                        status, authentication.getName(), pageable));
+        return ResponseEntity.ok(response);
     }
 
+    // Get invoice by ID
     @GetMapping("/{invoiceId}")
-    public ResponseEntity<InvoiceDetailResponse> getInvoiceDetails(
-            @PathVariable Long invoiceId,
-            Authentication authentication) {
+    public ResponseEntity<InvoiceResponse> getInvoiceById(
+            @PathVariable Long invoiceId) {
 
-        return ResponseEntity.ok(
-                invoiceService.getInvoiceDetails(
-                        invoiceId, authentication.getName()));
+        Invoice invoice = invoiceService.getInvoiceById(invoiceId);
+
+        return ResponseEntity.ok(mapToResponse(invoice));
     }
 
-    @PatchMapping("/{invoiceId}/issue")
+    // Issue an invoice
+    @PutMapping("/{invoiceId}/issue")
     public ResponseEntity<InvoiceResponse> issueInvoice(
-            @PathVariable Long invoiceId,
-            Authentication authentication) {
+            @PathVariable Long invoiceId) {
 
-        return ResponseEntity.ok(
-                invoiceService.issueInvoice(
-                        invoiceId, authentication.getName()));
+        Invoice invoice = invoiceService.issueInvoice(invoiceId);
+
+        return ResponseEntity.ok(mapToResponse(invoice));
     }
 
-    @PatchMapping("/{invoiceId}/pay")
+    // Mark invoice as paid
+    @PutMapping("/{invoiceId}/pay")
     public ResponseEntity<InvoiceResponse> markInvoiceAsPaid(
-            @PathVariable Long invoiceId,
-            Authentication authentication) {
+            @PathVariable Long invoiceId) {
 
-        return ResponseEntity.ok(
-                invoiceService.markInvoiceAsPaid(
-                        invoiceId, authentication.getName()));
+        Invoice invoice =
+                invoiceService.markInvoiceAsPaid(invoiceId);
+
+        return ResponseEntity.ok(mapToResponse(invoice));
     }
 
-    @PatchMapping("/{invoiceId}/cancel")
+    // Cancel a draft invoice
+    @PutMapping("/{invoiceId}/cancel")
     public ResponseEntity<InvoiceResponse> cancelInvoice(
-            @PathVariable Long invoiceId,
-            Authentication authentication) {
+            @PathVariable Long invoiceId) {
 
-        return ResponseEntity.ok(
-                invoiceService.cancelInvoice(
-                        invoiceId, authentication.getName()));
+        Invoice invoice = invoiceService.cancelInvoice(invoiceId);
+
+        return ResponseEntity.ok(mapToResponse(invoice));
     }
 
+    // Convert Invoice entity to response DTO
+    private InvoiceResponse mapToResponse(Invoice invoice) {
 
-    @GetMapping("/financial-summary")
-    public ResponseEntity<FinancialSummaryResponse> getFinancialSummary(
-            @RequestParam Instant periodStart,
-            @RequestParam Instant periodEnd,
-            Authentication authentication) {
+        List<InvoiceItemResponse> items =
+                invoice.getItems() == null
+                        ? List.of()
+                        : invoice.getItems().stream()
+                        .map(this::mapItemToResponse)
+                        .toList();
 
-        return ResponseEntity.ok(
-                invoiceService.getFinancialSummary(
-                        periodStart,
-                        periodEnd,
-                        authentication.getName()
+        return InvoiceResponse.builder()
+                .id(invoice.getId())
+                .invoiceNumber(invoice.getInvoiceNumber())
+                .ownerInstitutionId(invoice.getOwnerInstitutionId())
+                .partnerInstitutionId(invoice.getPartnerInstitutionId())
+                .billingYear(invoice.getBillingYear())
+                .billingMonth(invoice.getBillingMonth())
+                .subtotal(invoice.getSubtotal())
+                .totalAmount(invoice.getTotalAmount())
+                .status(invoice.getStatus())
+                .invoiceDate(invoice.getInvoiceDate())
+                .dueDate(invoice.getDueDate())
+                .paidAt(invoice.getPaidAt())
+                .items(items)
+                .build();
+    }
+
+    // Convert InvoiceItem entity to response DTO
+    private InvoiceItemResponse mapItemToResponse(
+            InvoiceItem item) {
+
+        return InvoiceItemResponse.builder()
+                .id(item.getId())
+                .usageChargeId(
+                        item.getUsageCharge() != null
+                                ? item.getUsageCharge().getId()
+                                : null
                 )
-        );
+                .description(item.getDescription())
+                .usedMinutes(item.getUsedMinutes())
+                .hourlyRate(item.getHourlyRate())
+                .amount(item.getAmount())
+                .build();
     }
-
 }

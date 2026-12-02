@@ -14,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/maintenance/work-orders")
@@ -55,6 +56,21 @@ public class WorkOrderController {
     ) {
         return ResponseEntity.ok(workOrderService.getWorkOrderById(id, authentication.getName()));
     }
+
+
+    @GetMapping("/{id}/eligible-technicians")
+    public ResponseEntity<List<TechnicianOptionDto>> getEligibleTechnicians(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(
+                workOrderService.getEligibleTechnicians(
+                        id,
+                        authentication.getName()
+                )
+        );
+    }
+
 
     @PostMapping("/{id}/assign")
     public ResponseEntity<WorkOrderResponse> assignTechnician(
