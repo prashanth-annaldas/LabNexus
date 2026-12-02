@@ -11,11 +11,9 @@ import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import OAuthCallbackPage from "./pages/OAuthCallbackPage";
 
-import EquipmentDiscovery from "./pages/sharing/EquipmentDiscovery";
-import ExternalBookingPage from "./pages/sharing/ExternalBookingPage";
 import SharingManagement from "./pages/sharing/SharingManagement";
 import AccessRequests from "./pages/sharing/AccessRequests";
-import SharingAgreements from "./pages/sharing/SharingAgreements";
+import ExternalBookingPage from "./pages/sharing/ExternalBookingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import AccountSettings from "./pages/profile/AccountSettings";
 import RoleBasedAccess from "./components/RoleBasedAccess";
@@ -38,6 +36,8 @@ import UtilizationAnalyticsPage from "./pages/analytics/UtilizationAnalyticsPage
 import CrossInstitutionDiscoveryPage from "./pages/sharing/CrossInstitutionDiscoveryPage";
 import SharingAgreementsPage from "./pages/sharing/SharingAgreementsPage";
 import SharingAnalyticsPage from "./pages/sharing/SharingAnalyticsPage";
+import ReportsExportPage from "./pages/analytics/ReportsExportPage";
+import NotificationsCenterPage from "./pages/notifications/NotificationsCenterPage";
 
 import StudentDashboard from "./pages/dashboards/StudentDashboard";
 import LabTechnicianDashboard from "./pages/dashboards/LabTechnicianDashboard";
@@ -193,23 +193,6 @@ function AppRoutes() {
         }
       >
           <Route
-              path="sharing/discovery"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "RESEARCHER_STUDENT",
-                          "LAB_TECHNICIAN",
-                          "LAB_MANAGER",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR",
-                      ]}
-                  >
-                      <EquipmentDiscovery />
-                  </ProtectedRoute>
-              }
-          />
-          <Route
               path="sharing/external-booking"
               element={
                   <ProtectedRoute allowedRoles={["RESEARCHER_STUDENT"]}>
@@ -244,24 +227,6 @@ function AppRoutes() {
                       ]}
                   >
                       <AccessRequests />
-                  </ProtectedRoute>
-              }
-          />
-
-          <Route
-              path="sharing/agreements"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "RESEARCHER_STUDENT",
-                          "LAB_TECHNICIAN",
-                          "LAB_MANAGER",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR",
-                      ]}
-                  >
-                      <SharingAgreements />
                   </ProtectedRoute>
               }
           />
@@ -436,7 +401,7 @@ function AppRoutes() {
           }
         />
 
-        {/* Analytics Engine */}
+        {/* Analytics & Reports Engine */}
         <Route
           path="analytics"
           element={
@@ -452,14 +417,41 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="reports"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR",
+              ]}
+            >
+              <ReportsExportPage />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* Cross-Institution Equipment Sharing & External Booking - Requesting strictly for Department Head */}
+        {/* Notifications Center & Channel Preferences (All Roles) */}
+        <Route
+          path="notifications"
+          element={
+            <ProtectedRoute>
+              <NotificationsCenterPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Cross-Institution Equipment Sharing & External Booking */}
         <Route
           path="sharing/discovery"
           element={
             <ProtectedRoute
               allowedRoles={[
                 "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "LAB_MANAGER",
                 "SYSTEM_ADMINISTRATOR",
               ]}
             >
@@ -476,6 +468,7 @@ function AppRoutes() {
                 "DEPARTMENT_HEAD",
                 "LAB_MANAGER",
                 "LAB_TECHNICIAN",
+                "RESEARCHER_STUDENT",
                 "SYSTEM_ADMINISTRATOR",
               ]}
             >

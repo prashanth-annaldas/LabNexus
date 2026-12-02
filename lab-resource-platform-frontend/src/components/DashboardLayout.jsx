@@ -25,7 +25,14 @@ import {
   FiMenu,
   FiChevronDown,
   FiTool,
+  FiBell,
+  FiDownload,
 } from "react-icons/fi";
+import {
+  getUnreadNotificationCount,
+  getMyNotifications,
+  markAllNotificationsAsRead,
+} from "../services/notificationApi";
 
 function DashboardLayout() {
   const { user, logout } = useAuth();
@@ -36,7 +43,11 @@ function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+  const [unreadNotifCount, setUnreadNotifCount] = useState(0);
+  const [recentNotifs, setRecentNotifs] = useState([]);
   const dropdownRef = useRef(null);
+  const notifDropdownRef = useRef(null);
   const searchInputRef = useRef(null);
 
   const isSystemAdmin = user?.role === "SYSTEM_ADMINISTRATOR";
@@ -82,22 +93,67 @@ function DashboardLayout() {
   // Close profile dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
-      if (
-          dropdownRef.current &&
-          !dropdownRef.current.contains(event.target)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setProfileDropdownOpen(false);
+      }
+      if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target)) {
+        setNotifDropdownOpen(false);
       }
     }
 
-    if (profileDropdownOpen) {
+    if (profileDropdownOpen || notifDropdownOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [profileDropdownOpen]);
+  }, [profileDropdownOpen, notifDropdownOpen]);
+
+  // Poll unread notifications count
+  useEffect(() => {
+    let active = true;
+    const fetchUnread = async () => {
+      try {
+        const res = await getUnreadNotificationCount();
+        if (active) setUnreadNotifCount(res.data?.unreadCount ?? 0);
+      } catch {
+        // silent fail if offline
+      }
+    };
+    fetchUnread();
+    const timer = setInterval(fetchUnread, 30000);
+    window.addEventListener("notifications:updated", fetchUnread);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("notifications:updated", fetchUnread);
+    };
+  }, []);
+
+  async function handleToggleNotifDropdown() {
+    const next = !notifDropdownOpen;
+    setNotifDropdownOpen(next);
+    setProfileDropdownOpen(false);
+    if (next) {
+      try {
+        const res = await getMyNotifications({ page: 0, size: 5 });
+        setRecentNotifs(res.data?.content || []);
+      } catch {
+        setRecentNotifs([]);
+      }
+    }
+  }
+
+  async function handleQuickMarkAllRead() {
+    try {
+      await markAllNotificationsAsRead();
+      setUnreadNotifCount(0);
+      setRecentNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
+    } catch {
+      // ignore
+    }
+  }
 
   const getStaffDashboardPath = () => {
     switch (user?.role) {
@@ -271,8 +327,64 @@ function DashboardLayout() {
               </div>
           )}
 
-          {/* Right side Profile Popover Menu */}
-          <div className="navbar-right-cluster" ref={dropdownRef}>
+          {/* Right side Alerts Bell + Profile Popover Menu */}
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <div className="navbar-notif-wrapper" ref={notifDropdownRef}>
+              <button
+                type="button"
+                className={`navbar-notif-btn ${notifDropdownOpen ? "active" : ""}`}
+                onClick={handleToggleNotifDropdown}
+                aria-label="Open notifications"
+                title="Notifications Center"
+              >
+                <FiBell size={18} />
+                {unreadNotifCount > 0 && (
+                  <span className="navbar-notif-badge">
+                    {unreadNotifCount > 99 ? "99+" : unreadNotifCount}
+                  </span>
+                )}
+              </button>
+
+              {notifDropdownOpen && (
+                <div className="navbar-notif-dropdown" role="menu">
+                  <div className="navbar-notif-header">
+                    <strong>Notifications {unreadNotifCount > 0 ? `(${unreadNotifCount})` : ""}</strong>
+                    {unreadNotifCount > 0 && (
+                      <button type="button" className="navbar-notif-mark-btn" onClick={handleQuickMarkAllRead}>
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="navbar-notif-list">
+                    {recentNotifs.length === 0 ? (
+                      <div className="navbar-notif-empty">No recent alerts.</div>
+                    ) : (
+                      recentNotifs.map((n) => (
+                        <Link
+                          key={n.id}
+                          to="/dashboard/notifications"
+                          className={`navbar-notif-item ${n.read ? "" : "unread"}`}
+                          onClick={() => setNotifDropdownOpen(false)}
+                        >
+                          <div className="navbar-notif-item-title">{n.title || "Notification"}</div>
+                          <div className="navbar-notif-item-msg">{n.message}</div>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                  <div className="navbar-notif-footer">
+                    <Link to="/dashboard/notifications" onClick={() => setNotifDropdownOpen(false)}>
+                      View All Alerts
+                    </Link>
+                    <Link to="/dashboard/notifications?tab=preferences" onClick={() => setNotifDropdownOpen(false)}>
+                      Preferences
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="navbar-right-cluster" ref={dropdownRef}>
             <button
                 type="button"
                 className={`enterprise-profile-trigger ${
@@ -395,6 +507,7 @@ function DashboardLayout() {
                   </button>
                 </div>
             )}
+            </div>
           </div>
         </header>
 
@@ -557,6 +670,34 @@ function DashboardLayout() {
                       <span className="nav-text">Sharing Analytics</span>
                     </NavLink>
 
+                    <NavLink
+                        to="/dashboard/reports"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Analytics Reports & PDF/Excel Export"
+                    >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiDownload size={17} />
+                  </span>
+                      <span className="nav-text">Reports &amp; Export</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/dashboard/notifications"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Notifications Center & Preferences"
+                    >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiBell size={17} />
+                  </span>
+                      <span className="nav-text">Notifications</span>
+                    </NavLink>
+
                     <p className="sidebar-section-label">ADMINISTRATION</p>
 
                     <NavLink
@@ -657,6 +798,20 @@ function DashboardLayout() {
                   </span>
                       <span className="nav-text">Live Telemetry</span>
                     </NavLink>
+
+                    <NavLink
+                        to="/dashboard/notifications"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Notifications Center & Preferences"
+                    >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiBell size={17} />
+                  </span>
+                      <span className="nav-text">Notifications</span>
+                    </NavLink>
                   </>
               ) : isInstitutionAdmin ||
               isDepartmentHead ||
@@ -699,21 +854,21 @@ function DashboardLayout() {
 
                     <p className="sidebar-section-label">COLLABORATION</p>
 
-                    {/* Inter-Equipment requesting page placed strictly for Department Head */}
-                    {isDepartmentHead && (
+                    {/* Shared Equipment Discovery for Department Head & Institution Administrator */}
+                    {(isDepartmentHead || isInstitutionAdmin) && (
                         <NavLink
                             to="/dashboard/sharing/discovery"
                             className={({ isActive }) =>
                                 `sidebar-nav-item ${isActive ? "active" : ""}`
                             }
                             onClick={() => setMobileOpen(false)}
-                            title="Request Equipment from Partner Institutions"
+                            title="Discover & Request Equipment from Partner Institutions"
                         >
                     <span className="nav-icon" aria-hidden="true">
                       <FiShare2 size={17} />
                     </span>
                           <span className="nav-text">
-                      Inter-Institution Requests
+                      Shared Discovery
                     </span>
                         </NavLink>
                     )}
@@ -860,8 +1015,36 @@ function DashboardLayout() {
                       </span>
                             <span className="nav-text">Sharing Analytics</span>
                           </NavLink>
+
+                          <NavLink
+                              to="/dashboard/reports"
+                              className={({ isActive }) =>
+                                  `sidebar-nav-item ${isActive ? "active" : ""}`
+                              }
+                              onClick={() => setMobileOpen(false)}
+                              title="Analytics Reports & PDF/Excel Export"
+                          >
+                      <span className="nav-icon" aria-hidden="true">
+                        <FiDownload size={17} />
+                      </span>
+                            <span className="nav-text">Reports &amp; Export</span>
+                          </NavLink>
                         </>
                     )}
+
+                    <NavLink
+                        to="/dashboard/notifications"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Notifications Center & Preferences"
+                    >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiBell size={17} />
+                  </span>
+                      <span className="nav-text">Notifications</span>
+                    </NavLink>
                   </>
               ) : (
                   /* Fallback Generic Roles */
