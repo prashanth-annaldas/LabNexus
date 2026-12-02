@@ -40,13 +40,8 @@ import UtilizationAnalyticsPage from "./pages/analytics/UtilizationAnalyticsPage
 import CrossInstitutionDiscoveryPage from "./pages/sharing/CrossInstitutionDiscoveryPage";
 import SharingAgreementsPage from "./pages/sharing/SharingAgreementsPage";
 import SharingAnalyticsPage from "./pages/sharing/SharingAnalyticsPage";
-<<<<<<< HEAD
-import ReportsExportPage from "./pages/analytics/ReportsExportPage";
-import NotificationsCenterPage from "./pages/notifications/NotificationsCenterPage";
-=======
 import NotificationCenterPage from "./pages/notifications/NotificationCenterPage";
 import NotificationPreferencesPage from "./pages/notifications/NotificationPreferencesPage";
->>>>>>> origin/main
 
 import StudentDashboard from "./pages/dashboards/StudentDashboard";
 import LabTechnicianDashboard from "./pages/dashboards/LabTechnicianDashboard";
@@ -464,30 +459,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="reports"
-          element={
-            <ProtectedRoute
-              allowedRoles={[
-                "LAB_MANAGER",
-                "DEPARTMENT_HEAD",
-                "INSTITUTION_ADMINISTRATOR",
-                "SYSTEM_ADMINISTRATOR",
-              ]}
-            >
-              <ReportsExportPage />
-            </ProtectedRoute>
-          }
-        />
-
-<<<<<<< HEAD
-  {/* Notifications Center & Channel Preferences (All Roles) */ }
-        <Route
-          path="notifications"
-          element={
-            <ProtectedRoute>
-              <NotificationsCenterPage />
-=======
         {/* Reports */}
         <Route
           path="reports"
@@ -502,14 +473,10 @@ function AppRoutes() {
               ]}
             >
               <ReportsPage />
->>>>>>> origin/main
             </ProtectedRoute>
           }
         />
 
-<<<<<<< HEAD
-    {/* Cross-Institution Equipment Sharing & External Booking */}
-=======
         {/* Billing and Invoices */}
         <Route
           path="billing/invoices"
@@ -527,7 +494,6 @@ function AppRoutes() {
         />
 
         {/* Cross-Institution Equipment Sharing & External Booking - Requesting strictly for Department Head */}
->>>>>>> origin/main
         <Route
       path="sharing/discovery"
       element={
