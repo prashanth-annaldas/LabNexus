@@ -1,0 +1,193 @@
+package com.campus.lab_resource_platform.billing.service;
+
+import com.campus.lab_resource_platform.billing.dto.InvoiceDetailResponse;
+import com.campus.lab_resource_platform.billing.dto.InvoiceItemResponse;
+import com.campus.lab_resource_platform.billing.dto.InvoiceResponse;
+import com.lowagie.text.*;
+import com.lowagie.text.Font;
+import com.lowagie.text.pdf.*;
+
+import org.springframework.stereotype.Service;
+
+import java.awt.Color;
+import java.io.ByteArrayOutputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+@Service
+public class InvoicePdfExportService {
+
+    private static final DateTimeFormatter DATE_FORMAT =
+            DateTimeFormatter.ofPattern("dd-MMM-yyyy");
+
+    private static final Color PRIMARY =
+            new Color(24, 43, 73);
+
+    private static final Color HEADER =
+            new Color(30, 58, 102);
+
+    private static final Color LIGHT =
+            new Color(241, 245, 249);
+
+    private static final Font TITLE =
+            FontFactory.getFont(FontFactory.HELVETICA_BOLD, 20, PRIMARY);
+
+    private static final Font SECTION =
+            FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, PRIMARY);
+
+    private static final Font NORMAL =
+            FontFactory.getFont(FontFactory.HELVETICA, 9, Color.BLACK);
+
+    private static final Font HEADER_FONT =
+            FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
+
+    private static final Font TOTAL_FONT =
+            FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, PRIMARY);
+
+    public byte[] exportToPdf(InvoiceDetailResponse details) {
+
+        try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+
+            Document document = new Document(PageSize.A4, 40, 40, 45, 45);
+
+            PdfWriter.getInstance(document, output);
+            document.open();
+
+            InvoiceResponse invoice = details.getInvoice();
+
+            Paragraph title = new Paragraph("INVOICE", TITLE);
+            title.setAlignment(Element.ALIGN_CENTER);
+            document.add(title);
+
+            Paragraph invoiceNumber = new Paragraph(
+                    invoice.getInvoiceNumber(), SECTION);
+            invoiceNumber.setAlignment(Element.ALIGN_CENTER);
+            document.add(invoiceNumber);
+
+            document.add(new Paragraph(" "));
+
+            PdfPTable metadata = new PdfPTable(2);
+            metadata.setWidthPercentage(100);
+            metadata.setWidths(new float[]{50, 50});
+
+            addInfo(metadata, "Status", invoice.getStatus());
+
+            addInfo(metadata, "Billing Period",
+                    invoice.getBillingYear() != null && invoice.getBillingMonth() != null
+                            ? String.format("%04d-%02d", invoice.getBillingYear(), invoice.getBillingMonth())
+                            : "-");
+
+            addInfo(metadata, "Invoice Date", formatDate(invoice.getInvoiceDate()));
+
+            addInfo(metadata, "Due Date", formatDate(invoice.getDueDate()));
+
+            addInfo(metadata, "Owner Institution ID", invoice.getOwnerInstitutionId());
+
+            addInfo(metadata, "Partner Institution ID", invoice.getPartnerInstitutionId());
+
+            document.add(metadata);
+            document.add(new Paragraph(" "));
+
+            Paragraph itemsTitle =
+                    new Paragraph("Invoice Items", SECTION);
+
+            itemsTitle.setSpacingBefore(10);
+            itemsTitle.setSpacingAfter(8);
+
+            document.add(itemsTitle);
+
+            PdfPTable itemsTable = new PdfPTable(5);
+            itemsTable.setWidthPercentage(100);
+            itemsTable.setWidths(new float[]{12, 42, 14, 16, 16});
+            itemsTable.setHeaderRows(1);
+
+            addHeader(itemsTable, "Item ID");
+            addHeader(itemsTable, "Description");
+            addHeader(itemsTable, "Minutes");
+            addHeader(itemsTable, "Rate");
+            addHeader(itemsTable, "Amount");
+
+            if (details.getItems() != null) {
+                for (InvoiceItemResponse item : details.getItems()) {
+                    addCell(itemsTable, item.getId());
+                    addCell(itemsTable, item.getDescription());
+                    addCell(itemsTable, item.getUsedMinutes());
+                    addCell(itemsTable, item.getHourlyRate());
+                    addCell(itemsTable, item.getAmount());
+                }
+            }
+
+            document.add(itemsTable);
+            document.add(new Paragraph(" "));
+
+            PdfPTable totals = new PdfPTable(2);
+            totals.setWidthPercentage(55);
+            totals.setHorizontalAlignment(Element.ALIGN_RIGHT);
+            totals.setWidths(new float[]{60, 40});
+
+            addTotal(totals, "Subtotal", invoice.getSubtotal());
+            addTotal(totals, "Grand Total", invoice.getTotalAmount());
+
+            document.add(totals);
+
+            document.add(new Paragraph(" "));
+
+            Paragraph footer = new Paragraph(
+                    "Generated by Intelligent Laboratory Equipment "
+                            + "Sharing Platform",
+                    NORMAL);
+
+            footer.setAlignment(Element.ALIGN_CENTER);
+            document.add(footer);
+
+            document.close();
+
+            return output.toByteArray();
+
+        } catch (Exception e) {
+            throw new RuntimeException(
+                    "Failed to generate invoice PDF: " + e.getMessage(), e);
+        }
+    }
+
+    private void addInfo(PdfPTable table, String label, Object value) {
+        PdfPCell cell = new PdfPCell();
+        cell.setBackgroundColor(LIGHT);
+        cell.setPadding(8);
+        cell.addElement(new Paragraph(label, SECTION));
+        cell.addElement(new Paragraph(
+                value != null ? value.toString() : "-", NORMAL));
+        table.addCell(cell);
+    }
+
+    private void addHeader(PdfPTable table, String value) {
+        PdfPCell cell = new PdfPCell(new Phrase(value, HEADER_FONT));
+        cell.setBackgroundColor(HEADER);
+        cell.setPadding(7);
+        table.addCell(cell);
+    }
+
+    private void addCell(PdfPTable table, Object value) {
+        PdfPCell cell = new PdfPCell(
+                new Phrase(value != null ? value.toString() : "-", NORMAL));
+        cell.setPadding(7);
+        table.addCell(cell);
+    }
+
+    private void addTotal(PdfPTable table, String label, Object value) {
+        PdfPCell labelCell = new PdfPCell(new Phrase(label, NORMAL));
+        labelCell.setPadding(8);
+        table.addCell(labelCell);
+
+        PdfPCell valueCell = new PdfPCell(new Phrase(
+                value != null ? value.toString() : "-",
+                TOTAL_FONT));
+        valueCell.setPadding(8);
+        valueCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        table.addCell(valueCell);
+    }
+
+    private String formatDate(LocalDate date) {
+        return date != null ? date.format(DATE_FORMAT) : "-";
+    }
+}

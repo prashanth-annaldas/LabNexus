@@ -1,8 +1,16 @@
 
 package com.campus.lab_resource_platform.billing.controller;
 
+import com.campus.lab_resource_platform.billing.dto.InvoiceDetailResponse;
 import com.campus.lab_resource_platform.billing.dto.InvoiceItemResponse;
 import com.campus.lab_resource_platform.billing.dto.InvoiceResponse;
+import com.campus.lab_resource_platform.billing.entity.InvoiceStatus;
+import com.campus.lab_resource_platform.billing.service.InvoiceService;
+import com.campus.lab_resource_platform.billing.dto.FinancialSummaryResponse;
+import com.campus.lab_resource_platform.billing.service.InvoicePdfExportService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
 
 import com.campus.lab_resource_platform.billing.entity.Invoice;
 import com.campus.lab_resource_platform.billing.entity.InvoiceItem;
@@ -19,10 +27,15 @@ import java.util.List;
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
+    private final InvoicePdfExportService invoicePdfExportService;
 
-    public InvoiceController(InvoiceService invoiceService) {
-        this.invoiceService = invoiceService;
-    }
+    public InvoiceController(
+        InvoiceService invoiceService,
+        InvoicePdfExportService invoicePdfExportService) {
+
+    this.invoiceService = invoiceService;
+    this.invoicePdfExportService = invoicePdfExportService;
+}
 
     // Generate monthly invoices
     @PostMapping("/generate")
@@ -160,4 +173,29 @@ public class InvoiceController {
                 .amount(item.getAmount())
                 .build();
     }
+
+    @GetMapping(value = "/{invoiceId}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> downloadInvoicePdf(
+            @PathVariable Long invoiceId,
+            Authentication authentication) {
+
+        Invoice invoice = invoiceService.getInvoiceById(invoiceId);
+        InvoiceResponse response = mapToResponse(invoice);
+        InvoiceDetailResponse details = InvoiceDetailResponse.builder()
+                .invoice(response)
+                .items(response.getItems())
+                .build();
+
+        byte[] pdf = invoicePdfExportService.exportToPdf(details);
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\""
+                                + response.getInvoiceNumber()
+                                + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
+    }
+
 }

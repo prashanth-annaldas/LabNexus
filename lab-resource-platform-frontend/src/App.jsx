@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthContext, useAuth } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { SearchProvider } from "./context/SearchContext";
+import { listenForForegroundMessages } from "./services/pushNotificationService";
+import { useToast } from "./context/ToastContext";
+import ReportsPage from "./pages/reports/ReportsPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
 import api from "./services/api";
@@ -17,6 +20,7 @@ import ExternalBookingPage from "./pages/sharing/ExternalBookingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import AccountSettings from "./pages/profile/AccountSettings";
 import RoleBasedAccess from "./components/RoleBasedAccess";
+import InvoicesPage from "./pages/billing/InvoicesPage";
 
 import StudentEquipmentsPage from "./pages/student/StudentEquipmentsPage";
 import StudentBookingPage from "./pages/student/StudentBookingPage";
@@ -36,8 +40,13 @@ import UtilizationAnalyticsPage from "./pages/analytics/UtilizationAnalyticsPage
 import CrossInstitutionDiscoveryPage from "./pages/sharing/CrossInstitutionDiscoveryPage";
 import SharingAgreementsPage from "./pages/sharing/SharingAgreementsPage";
 import SharingAnalyticsPage from "./pages/sharing/SharingAnalyticsPage";
+<<<<<<< HEAD
 import ReportsExportPage from "./pages/analytics/ReportsExportPage";
 import NotificationsCenterPage from "./pages/notifications/NotificationsCenterPage";
+=======
+import NotificationCenterPage from "./pages/notifications/NotificationCenterPage";
+import NotificationPreferencesPage from "./pages/notifications/NotificationPreferencesPage";
+>>>>>>> origin/main
 
 import StudentDashboard from "./pages/dashboards/StudentDashboard";
 import LabTechnicianDashboard from "./pages/dashboards/LabTechnicianDashboard";
@@ -169,6 +178,44 @@ function RoleDefaultRedirect() {
   }
 }
 
+function ForegroundNotificationListener() {
+  const { user } = useAuth();
+  const { info } = useToast();
+
+  useEffect(() => {
+    if (!user) return;
+
+    let unsubscribe = () => { };
+    let mounted = true;
+
+    listenForForegroundMessages((payload) => {
+      if (!mounted) return;
+
+      const title = payload.notification?.title || "New Notification";
+      const message = payload.notification?.body || "You have a new notification.";
+
+      info(`${title}: ${message}`);
+    })
+      .then((cleanup) => {
+        if (mounted) {
+          unsubscribe = cleanup;
+        } else {
+          cleanup();
+        }
+      })
+      .catch((error) => {
+        console.error("Foreground notification listener failed:", error);
+      });
+
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, [user, info]);
+
+  return null;
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -192,175 +239,175 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       >
-          <Route
-              path="sharing/external-booking"
-              element={
-                  <ProtectedRoute allowedRoles={["RESEARCHER_STUDENT"]}>
-                      <ExternalBookingPage />
-                  </ProtectedRoute>
-              }
-          />
-          <Route
-              path="sharing/manage"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR",
-                      ]}
-                  >
-                      <SharingManagement />
-                  </ProtectedRoute>
-              }
-          />
-          <Route
-              path="sharing/requests"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "RESEARCHER_STUDENT",
-                          "LAB_TECHNICIAN",
-                          "LAB_MANAGER",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR",
-                      ]}
-                  >
-                      <AccessRequests />
-                  </ProtectedRoute>
-              }
-          />
-          {/* Maintenance Work Orders */}
-          <Route
-              path="maintenance"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "LAB_MANAGER",
-                          "LAB_TECHNICIAN",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR"
-                      ]}
-                  >
-                      <MaintenanceDashboard />
-                  </ProtectedRoute>
-              }
-          />
-          <Route
-              path="maintenance/work-orders"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "LAB_TECHNICIAN",
-                          "LAB_MANAGER",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR"
-                      ]}
-                  >
-                      <WorkOrders />
-                  </ProtectedRoute>
-              }
-          />
-          <Route
-              path="maintenance/work-orders/new"
-              element={
-                  <ProtectedRoute allowedRoles={["LAB_MANAGER"]}>
-                      <CreateWorkOrder />
-                  </ProtectedRoute>
-              }
-          />
-          <Route
-              path="maintenance/work-orders/:id"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "LAB_TECHNICIAN",
-                          "LAB_MANAGER",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR"
-                      ]}
-                  >
-                      <WorkOrderDetails />
-                  </ProtectedRoute>
-              }
-          />
-          <Route
-              path="maintenance/requests"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "RESEARCHER_STUDENT",
-                          "LAB_TECHNICIAN",
-                          "LAB_MANAGER",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR"
-                      ]}
-                  >
-                      <MaintenanceRequests />
-                  </ProtectedRoute>
-              }
-          />
-          {/* Calibration */}
-          <Route
-              path="calibration"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "LAB_MANAGER",
-                          "LAB_TECHNICIAN",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR"
-                      ]}
-                  >
-                      <CalibrationDashboard />
-                  </ProtectedRoute>
-              }
-          />
+        <Route
+          path="sharing/external-booking"
+          element={
+            <ProtectedRoute allowedRoles={["RESEARCHER_STUDENT"]}>
+              <ExternalBookingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sharing/manage"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR",
+              ]}
+            >
+              <SharingManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sharing/requests"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "RESEARCHER_STUDENT",
+                "LAB_TECHNICIAN",
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR",
+              ]}
+            >
+              <AccessRequests />
+            </ProtectedRoute>
+          }
+        />
+        {/* Maintenance Work Orders */}
+        <Route
+          path="maintenance"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_MANAGER",
+                "LAB_TECHNICIAN",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR"
+              ]}
+            >
+              <MaintenanceDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="maintenance/work-orders"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_TECHNICIAN",
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR"
+              ]}
+            >
+              <WorkOrders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="maintenance/work-orders/new"
+          element={
+            <ProtectedRoute allowedRoles={["LAB_MANAGER"]}>
+              <CreateWorkOrder />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="maintenance/work-orders/:id"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_TECHNICIAN",
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR"
+              ]}
+            >
+              <WorkOrderDetails />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="maintenance/requests"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "RESEARCHER_STUDENT",
+                "LAB_TECHNICIAN",
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR"
+              ]}
+            >
+              <MaintenanceRequests />
+            </ProtectedRoute>
+          }
+        />
+        {/* Calibration */}
+        <Route
+          path="calibration"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_MANAGER",
+                "LAB_TECHNICIAN",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR"
+              ]}
+            >
+              <CalibrationDashboard />
+            </ProtectedRoute>
+          }
+        />
 
-          <Route
-              path="calibration/records"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "LAB_MANAGER",
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR"
-                      ]}
-                  >
-                      <CalibrationRecords />
-                  </ProtectedRoute>
-              }
-          />
+        <Route
+          path="calibration/records"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR"
+              ]}
+            >
+              <CalibrationRecords />
+            </ProtectedRoute>
+          }
+        />
 
-          <Route
-              path="calibration/tasks"
-              element={
-                  <ProtectedRoute allowedRoles={["LAB_TECHNICIAN"]}>
-                      <TechnicianTasks />
-                  </ProtectedRoute>
-              }
-          />
-          <Route
-              path="billing"
-              element={
-                  <ProtectedRoute
-                      allowedRoles={[
-                          "LAB_MANAGER",
-                          "LAB_TECHNICIAN",
+        <Route
+          path="calibration/tasks"
+          element={
+            <ProtectedRoute allowedRoles={["LAB_TECHNICIAN"]}>
+              <TechnicianTasks />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="billing"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_MANAGER",
+                "LAB_TECHNICIAN",
 
-                          "DEPARTMENT_HEAD",
-                          "INSTITUTION_ADMINISTRATOR",
-                          "SYSTEM_ADMINISTRATOR",
-                      ]}
-                  >
-                      <CostBillingPage />
-                  </ProtectedRoute>
-              }
-          />
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR",
+              ]}
+            >
+              <CostBillingPage />
+            </ProtectedRoute>
+          }
+        />
         <Route index element={<RoleDefaultRedirect />} />
 
         {/* Dedicated standalone equipment creation page */}
@@ -433,66 +480,103 @@ function AppRoutes() {
           }
         />
 
-        {/* Notifications Center & Channel Preferences (All Roles) */}
+<<<<<<< HEAD
+  {/* Notifications Center & Channel Preferences (All Roles) */ }
         <Route
           path="notifications"
           element={
             <ProtectedRoute>
               <NotificationsCenterPage />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Cross-Institution Equipment Sharing & External Booking */}
+=======
+        {/* Reports */}
         <Route
-          path="sharing/discovery"
+          path="reports"
           element={
             <ProtectedRoute
               allowedRoles={[
-                "DEPARTMENT_HEAD",
-                "INSTITUTION_ADMINISTRATOR",
-                "LAB_MANAGER",
-                "SYSTEM_ADMINISTRATOR",
-              ]}
-            >
-              <CrossInstitutionDiscoveryPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="sharing/agreements"
-          element={
-            <ProtectedRoute
-              allowedRoles={[
-                "INSTITUTION_ADMINISTRATOR",
-                "DEPARTMENT_HEAD",
-                "LAB_MANAGER",
                 "LAB_TECHNICIAN",
-                "RESEARCHER_STUDENT",
-                "SYSTEM_ADMINISTRATOR",
-              ]}
-            >
-              <SharingAgreementsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="sharing/analytics"
-          element={
-            <ProtectedRoute
-              allowedRoles={[
                 "LAB_MANAGER",
                 "DEPARTMENT_HEAD",
                 "INSTITUTION_ADMINISTRATOR",
                 "SYSTEM_ADMINISTRATOR",
               ]}
             >
-              <SharingAnalyticsPage />
+              <ReportsPage />
+>>>>>>> origin/main
             </ProtectedRoute>
           }
         />
 
-        {/* Student Routes */}
+<<<<<<< HEAD
+    {/* Cross-Institution Equipment Sharing & External Booking */}
+=======
+        {/* Billing and Invoices */}
+        <Route
+          path="billing/invoices"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+              ]}
+            >
+              <InvoicesPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Cross-Institution Equipment Sharing & External Booking - Requesting strictly for Department Head */}
+>>>>>>> origin/main
+        <Route
+      path="sharing/discovery"
+      element={
+        <ProtectedRoute
+          allowedRoles={[
+            "DEPARTMENT_HEAD",
+            "INSTITUTION_ADMINISTRATOR",
+            "LAB_MANAGER",
+            "SYSTEM_ADMINISTRATOR",
+          ]}
+        >
+          <CrossInstitutionDiscoveryPage />
+        </ProtectedRoute>
+      }
+    />
+    <Route
+      path="sharing/agreements"
+      element={
+        <ProtectedRoute
+          allowedRoles={[
+            "INSTITUTION_ADMINISTRATOR",
+            "DEPARTMENT_HEAD",
+            "LAB_MANAGER",
+            "LAB_TECHNICIAN",
+            "RESEARCHER_STUDENT",
+            "SYSTEM_ADMINISTRATOR",
+          ]}
+        >
+          <SharingAgreementsPage />
+        </ProtectedRoute>
+      }
+    />
+    <Route
+      path="sharing/analytics"
+      element={
+        <ProtectedRoute
+          allowedRoles={[
+            "LAB_MANAGER",
+            "DEPARTMENT_HEAD",
+            "INSTITUTION_ADMINISTRATOR",
+            "SYSTEM_ADMINISTRATOR",
+          ]}
+        >
+          <SharingAnalyticsPage />
+        </ProtectedRoute>
+      }
+    />
+
+  {/* Student Routes */ }
         <Route
           path="student"
           element={
@@ -534,7 +618,7 @@ function AppRoutes() {
           }
         />
 
-        {/* Lab Technician Routes */}
+  {/* Lab Technician Routes */ }
         <Route
           path="technician"
           element={
@@ -560,7 +644,7 @@ function AppRoutes() {
           }
         />
 
-        {/* Lab Manager Routes */}
+  {/* Lab Manager Routes */ }
         <Route
           path="lab-manager"
           element={
@@ -586,7 +670,7 @@ function AppRoutes() {
           }
         />
 
-        {/* Department Head Routes */}
+  {/* Department Head Routes */ }
         <Route
           path="department-head"
           element={
@@ -612,7 +696,7 @@ function AppRoutes() {
           }
         />
 
-        {/* Institution Administrator Routes */}
+  {/* Institution Administrator Routes */ }
         <Route
           path="institution-admin"
           element={
@@ -638,7 +722,7 @@ function AppRoutes() {
           }
         />
 
-        {/* System Administrator Routes */}
+  {/* System Administrator Routes */ }
         <Route
           path="admin"
           element={
@@ -684,7 +768,28 @@ function AppRoutes() {
           }
         />
 
-        {/* Profile & Account Settings Routes */}
+  {/* Notification Preferences */ }
+  <Route
+    path="notifications/preferences"
+    element={
+      <ProtectedRoute>
+        <NotificationPreferencesPage />
+      </ProtectedRoute>
+    }
+  />
+
+
+  {/* Notification Center */ }
+  <Route
+    path="notifications"
+    element={
+      <ProtectedRoute>
+        <NotificationCenterPage />
+      </ProtectedRoute>
+    }
+  />
+
+  {/* Profile & Account Settings Routes */ }
         <Route
           path="profile"
           element={
@@ -701,7 +806,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-      </Route>
+      </Route >
 
       <Route
         path="/forgot-password"
@@ -718,7 +823,7 @@ function AppRoutes() {
       />
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+    </Routes >
   );
 }
 
@@ -727,6 +832,7 @@ export default function App() {
     <AuthProvider>
       <ToastProvider>
         <SearchProvider>
+          <ForegroundNotificationListener />
           <AppRoutes />
         </SearchProvider>
       </ToastProvider>

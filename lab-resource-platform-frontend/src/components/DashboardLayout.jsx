@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useSearch } from "../context/SearchContext";
+import NotificationBell from "./notifications/NotificationBell";
 import {
   FiSearch,
   FiX,
@@ -25,14 +26,7 @@ import {
   FiMenu,
   FiChevronDown,
   FiTool,
-  FiBell,
-  FiDownload,
 } from "react-icons/fi";
-import {
-  getUnreadNotificationCount,
-  getMyNotifications,
-  markAllNotificationsAsRead,
-} from "../services/notificationApi";
 
 function DashboardLayout() {
   const { user, logout } = useAuth();
@@ -43,11 +37,7 @@ function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
-  const [unreadNotifCount, setUnreadNotifCount] = useState(0);
-  const [recentNotifs, setRecentNotifs] = useState([]);
   const dropdownRef = useRef(null);
-  const notifDropdownRef = useRef(null);
   const searchInputRef = useRef(null);
 
   const isSystemAdmin = user?.role === "SYSTEM_ADMINISTRATOR";
@@ -56,14 +46,9 @@ function DashboardLayout() {
   const isDepartmentHead = user?.role === "DEPARTMENT_HEAD";
   const isLabManager = user?.role === "LAB_MANAGER";
   const isTechnician = user?.role === "LAB_TECHNICIAN";
-
   const canAccessAnalytics =
-      isSystemAdmin ||
-      isInstitutionAdmin ||
-      isDepartmentHead ||
-      isLabManager;
+    isSystemAdmin || isInstitutionAdmin || isDepartmentHead || isLabManager;
 
-  // Global Ctrl+K (or Cmd+K) shortcut to focus search input
   useEffect(() => {
     function handleKeyDown(e) {
       if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
@@ -78,8 +63,8 @@ function DashboardLayout() {
         if (profileDropdownOpen) {
           setProfileDropdownOpen(false);
         } else if (
-            searchInputRef.current &&
-            document.activeElement === searchInputRef.current
+          searchInputRef.current &&
+          document.activeElement === searchInputRef.current
         ) {
           searchInputRef.current.blur();
         }
@@ -90,70 +75,24 @@ function DashboardLayout() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [showSearch, profileDropdownOpen]);
 
-  // Close profile dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      if (
+          dropdownRef.current &&
+          !dropdownRef.current.contains(event.target)
+      ) {
         setProfileDropdownOpen(false);
-      }
-      if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target)) {
-        setNotifDropdownOpen(false);
       }
     }
 
-    if (profileDropdownOpen || notifDropdownOpen) {
+    if (profileDropdownOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [profileDropdownOpen, notifDropdownOpen]);
-
-  // Poll unread notifications count
-  useEffect(() => {
-    let active = true;
-    const fetchUnread = async () => {
-      try {
-        const res = await getUnreadNotificationCount();
-        if (active) setUnreadNotifCount(res.data?.unreadCount ?? 0);
-      } catch {
-        // silent fail if offline
-      }
-    };
-    fetchUnread();
-    const timer = setInterval(fetchUnread, 30000);
-    window.addEventListener("notifications:updated", fetchUnread);
-    return () => {
-      active = false;
-      clearInterval(timer);
-      window.removeEventListener("notifications:updated", fetchUnread);
-    };
-  }, []);
-
-  async function handleToggleNotifDropdown() {
-    const next = !notifDropdownOpen;
-    setNotifDropdownOpen(next);
-    setProfileDropdownOpen(false);
-    if (next) {
-      try {
-        const res = await getMyNotifications({ page: 0, size: 5 });
-        setRecentNotifs(res.data?.content || []);
-      } catch {
-        setRecentNotifs([]);
-      }
-    }
-  }
-
-  async function handleQuickMarkAllRead() {
-    try {
-      await markAllNotificationsAsRead();
-      setUnreadNotifCount(0);
-      setRecentNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
-    } catch {
-      // ignore
-    }
-  }
+  }, [profileDropdownOpen]);
 
   const getStaffDashboardPath = () => {
     switch (user?.role) {
@@ -225,67 +164,41 @@ function DashboardLayout() {
       : "RESEARCHER";
 
   return (
-      <div
-          className={`dashboard-shell ${
-              sidebarCollapsed ? "sidebar-is-collapsed" : ""
-          }`}
-      >
-        {/* Fixed Sticky Top Navbar Header */}
-        <header className="fixed-top-navbar" role="banner">
-          <div className="navbar-left-cluster">
-            {/* Sidebar collapse toggle button */}
-            <button
-                type="button"
-                className="sidebar-toggle-btn"
-                onClick={() => {
-                  if (window.innerWidth <= 768) {
-                    setMobileOpen((prev) => !prev);
-                  } else {
-                    setSidebarCollapsed((prev) => !prev);
-                  }
-                }}
-                aria-label={
-                  sidebarCollapsed
-                      ? "Expand sidebar navigation"
-                      : "Collapse sidebar navigation"
-                }
-                title={
-                  sidebarCollapsed
-                      ? "Expand sidebar (Ctrl+B)"
-                      : "Collapse sidebar"
-                }
-            >
-              <FiMenu size={18} />
-            </button>
+    <div className={`dashboard-shell ${sidebarCollapsed ? "sidebar-is-collapsed" : ""}`}>
+      <header className="fixed-top-navbar" role="banner">
+        <div className="navbar-left-cluster">
+          <button
+            type="button"
+            className="sidebar-toggle-btn"
+            onClick={() => {
+              if (window.innerWidth <= 768) {
+                setMobileOpen((prev) => !prev);
+              } else {
+                setSidebarCollapsed((prev) => !prev);
+              }
+            }}
+            aria-label={sidebarCollapsed ? "Expand sidebar navigation" : "Collapse sidebar navigation"}
+            title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar"}
+          >
+            <FiMenu size={18} />
+          </button>
 
-            {/* Platform brand logo with reload capability */}
-            <a
-                type="button"
-                className="navbar-brand-reload-btn"
-                onClick={() => window.location.reload()}
-                title="Click to reload application"
-                aria-label="Reload platform"
-            >
-              <img
-                  src="/logo.png"
-                  alt="LabResource"
-                  className="brand-logo-image"
-              />
-              <span className="brand-title-text">LabResource</span>
-            </a>
-          </div>
+          <a
+            type="button"
+            className="navbar-brand-reload-btn"
+            onClick={() => window.location.reload()}
+            title="Click to reload application"
+            aria-label="Reload platform"
+          >
+            <img src="/logo.png" alt="LabResource" className="brand-logo-image" />
+            <span className="brand-title-text">LabResource</span>
+          </a>
+        </div>
 
-          {/* Dynamic Page-Aware Search Bar in Center Navbar */}
-          {showSearch && (
-              <div
-                  className="navbar-center-search-cluster"
-                  role="search"
-              >
-                <div className="navbar-search-bar">
-              <span
-                  className="navbar-search-icon"
-                  aria-hidden="true"
-              >
+        {showSearch && (
+          <div className="navbar-center-search-cluster" role="search">
+            <div className="navbar-search-bar">
+              <span className="navbar-search-icon" aria-hidden="true">
                 <FiSearch size={15} />
               </span>
 
@@ -322,85 +235,23 @@ function DashboardLayout() {
                       >
                   Ctrl+K
                 </span>
-                  )}
-                </div>
-              </div>
-          )}
-
-          {/* Right side Alerts Bell + Profile Popover Menu */}
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <div className="navbar-notif-wrapper" ref={notifDropdownRef}>
-              <button
-                type="button"
-                className={`navbar-notif-btn ${notifDropdownOpen ? "active" : ""}`}
-                onClick={handleToggleNotifDropdown}
-                aria-label="Open notifications"
-                title="Notifications Center"
-              >
-                <FiBell size={18} />
-                {unreadNotifCount > 0 && (
-                  <span className="navbar-notif-badge">
-                    {unreadNotifCount > 99 ? "99+" : unreadNotifCount}
-                  </span>
-                )}
-              </button>
-
-              {notifDropdownOpen && (
-                <div className="navbar-notif-dropdown" role="menu">
-                  <div className="navbar-notif-header">
-                    <strong>Notifications {unreadNotifCount > 0 ? `(${unreadNotifCount})` : ""}</strong>
-                    {unreadNotifCount > 0 && (
-                      <button type="button" className="navbar-notif-mark-btn" onClick={handleQuickMarkAllRead}>
-                        Mark all read
-                      </button>
-                    )}
-                  </div>
-                  <div className="navbar-notif-list">
-                    {recentNotifs.length === 0 ? (
-                      <div className="navbar-notif-empty">No recent alerts.</div>
-                    ) : (
-                      recentNotifs.map((n) => (
-                        <Link
-                          key={n.id}
-                          to="/dashboard/notifications"
-                          className={`navbar-notif-item ${n.read ? "" : "unread"}`}
-                          onClick={() => setNotifDropdownOpen(false)}
-                        >
-                          <div className="navbar-notif-item-title">{n.title || "Notification"}</div>
-                          <div className="navbar-notif-item-msg">{n.message}</div>
-                        </Link>
-                      ))
-                    )}
-                  </div>
-                  <div className="navbar-notif-footer">
-                    <Link to="/dashboard/notifications" onClick={() => setNotifDropdownOpen(false)}>
-                      View All Alerts
-                    </Link>
-                    <Link to="/dashboard/notifications?tab=preferences" onClick={() => setNotifDropdownOpen(false)}>
-                      Preferences
-                    </Link>
-                  </div>
-                </div>
               )}
             </div>
+          </div>
+        )}
 
-            <div className="navbar-right-cluster" ref={dropdownRef}>
-            <button
-                type="button"
-                className={`enterprise-profile-trigger ${
-                    profileDropdownOpen ? "active" : ""
-                }`}
-                onClick={() =>
-                    setProfileDropdownOpen((prev) => !prev)
-                }
-                aria-expanded={profileDropdownOpen}
-                aria-haspopup="true"
-                aria-label="Open user account menu"
-            >
-            <span
-                className="enterprise-avatar-circle"
-                aria-hidden="true"
-            >
+        <NotificationBell />
+
+        <div className="navbar-right-cluster" ref={dropdownRef}>
+          <button
+            type="button"
+            className={`enterprise-profile-trigger ${profileDropdownOpen ? "active" : ""}`}
+            onClick={() => setProfileDropdownOpen((prev) => !prev)}
+            aria-expanded={profileDropdownOpen}
+            aria-haspopup="true"
+            aria-label="Open user account menu"
+          >
+            <span className="enterprise-avatar-circle" aria-hidden="true">
               {userInitial}
             </span>
 
@@ -408,39 +259,18 @@ function DashboardLayout() {
               <span className="enterprise-user-name">
                 {user?.fullName || user?.name || "Account"}
               </span>
+              <span className="enterprise-user-role">{formattedRole}</span>
+            </div>
+            <FiChevronDown size={14} className="enterprise-chevron-icon" aria-hidden="true" />
+          </button>
 
-                <span className="enterprise-user-role">
-                {formattedRole}
-              </span>
+          {profileDropdownOpen && (
+            <div className="profile-dropdown-menu" role="menu" aria-label="Account options">
+              <div className="profile-dropdown-header">
+                <strong>{user?.fullName || user?.name || "User"}</strong>
+                <p title={user?.email || ""}>{user?.email || "No email"}</p>
+                <span className="profile-dropdown-role">{formattedRole}</span>
               </div>
-
-              <FiChevronDown
-                  size={14}
-                  className="enterprise-chevron-icon"
-                  aria-hidden="true"
-              />
-            </button>
-
-            {/* Profile Dropdown Popover */}
-            {profileDropdownOpen && (
-                <div
-                    className="profile-dropdown-menu"
-                    role="menu"
-                    aria-label="Account options"
-                >
-                  <div className="profile-dropdown-header">
-                    <strong>
-                      {user?.fullName || user?.name || "User"}
-                    </strong>
-
-                    <p title={user?.email || ""}>
-                      {user?.email || "No email"}
-                    </p>
-
-                    <span className="profile-dropdown-role">
-                  {formattedRole}
-                </span>
-                  </div>
 
                   <div className="profile-dropdown-divider" />
 
@@ -503,24 +333,21 @@ function DashboardLayout() {
                 >
                   <FiLogOut size={15} />
                 </span>
-                    <span>Log out</span>
-                  </button>
-                </div>
-            )}
+                <span>Log out</span>
+              </button>
             </div>
-          </div>
-        </header>
-
-        {/* Main Layout Body (Sidebar + Content Outlet) */}
-        <div className="dashboard-container">
-          {/* Backdrop for mobile drawer */}
-          {mobileOpen && (
-              <div
-                  className="sidebar-backdrop"
-                  onClick={() => setMobileOpen(false)}
-                  aria-hidden="true"
-              />
           )}
+        </div>
+      </header>
+
+      <div className="dashboard-container">
+        {mobileOpen && (
+          <div
+            className="sidebar-backdrop"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
 
           {/* Deep Navy Enterprise Sidebar */}
           <aside
@@ -670,35 +497,22 @@ function DashboardLayout() {
                       <span className="nav-text">Sharing Analytics</span>
                     </NavLink>
 
-                    <NavLink
-                        to="/dashboard/reports"
-                        className={({ isActive }) =>
-                            `sidebar-nav-item ${isActive ? "active" : ""}`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                        title="Analytics Reports & PDF/Excel Export"
-                    >
+                {/* Reports - System Administrator */}
+                <NavLink
+                  to="/dashboard/reports"
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="Generate and Export Reports"
+                >
                   <span className="nav-icon" aria-hidden="true">
-                    <FiDownload size={17} />
+                    <FiFileText size={17} />
                   </span>
-                      <span className="nav-text">Reports &amp; Export</span>
-                    </NavLink>
+                  <span className="nav-text">Reports</span>
+                </NavLink>
 
-                    <NavLink
-                        to="/dashboard/notifications"
-                        className={({ isActive }) =>
-                            `sidebar-nav-item ${isActive ? "active" : ""}`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                        title="Notifications Center & Preferences"
-                    >
-                  <span className="nav-icon" aria-hidden="true">
-                    <FiBell size={17} />
-                  </span>
-                      <span className="nav-text">Notifications</span>
-                    </NavLink>
-
-                    <p className="sidebar-section-label">ADMINISTRATION</p>
+                <p className="sidebar-section-label">ADMINISTRATION</p>
 
                     <NavLink
                         to="/dashboard/admin/accounts"
@@ -711,23 +525,22 @@ function DashboardLayout() {
                   <span className="nav-icon" aria-hidden="true">
                     <FiUsers size={17} />
                   </span>
-                      <span className="nav-text">Accounts Manage</span>
-                    </NavLink>
-                  </>
-              ) : isStudent ? (
-                  /* Student / Researcher Navigation */
-                  <>
-                    <p className="sidebar-section-label">OVERVIEW</p>
+                  <span className="nav-text">Accounts Manage</span>
+                </NavLink>
+              </>
+            ) : isStudent ? (
+              <>
+                <p className="sidebar-section-label">OVERVIEW</p>
 
-                    <NavLink
-                        to="/dashboard/student"
-                        end
-                        className={({ isActive }) =>
-                            `sidebar-nav-item ${isActive ? "active" : ""}`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                        title="Student Dashboard"
-                    >
+                <NavLink
+                  to="/dashboard/student"
+                  end
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="Student Dashboard"
+                >
                   <span className="nav-icon" aria-hidden="true">
                     <FiHome size={17} />
                   </span>
@@ -796,40 +609,22 @@ function DashboardLayout() {
                   <span className="nav-icon" aria-hidden="true">
                     <FiActivity size={17} />
                   </span>
-                      <span className="nav-text">Live Telemetry</span>
-                    </NavLink>
+                  <span className="nav-text">Live Telemetry</span>
+                </NavLink>
+              </>
+            ) : isInstitutionAdmin || isDepartmentHead || isLabManager || isTechnician ? (
+              <>
+                <p className="sidebar-section-label">OVERVIEW</p>
 
-                    <NavLink
-                        to="/dashboard/notifications"
-                        className={({ isActive }) =>
-                            `sidebar-nav-item ${isActive ? "active" : ""}`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                        title="Notifications Center & Preferences"
-                    >
-                  <span className="nav-icon" aria-hidden="true">
-                    <FiBell size={17} />
-                  </span>
-                      <span className="nav-text">Notifications</span>
-                    </NavLink>
-                  </>
-              ) : isInstitutionAdmin ||
-              isDepartmentHead ||
-              isLabManager ||
-              isTechnician ? (
-                  /* Institute Admin, Department Head, Lab Manager, Lab Technician Navigation */
-                  <>
-                    <p className="sidebar-section-label">OVERVIEW</p>
-
-                    <NavLink
-                        to={getStaffDashboardPath()}
-                        end
-                        className={({ isActive }) =>
-                            `sidebar-nav-item ${isActive ? "active" : ""}`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                        title="Dashboard Overview"
-                    >
+                <NavLink
+                  to={getStaffDashboardPath()}
+                  end
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="Dashboard Overview"
+                >
                   <span className="nav-icon" aria-hidden="true">
                     <FiHome size={17} />
                   </span>
@@ -849,50 +644,46 @@ function DashboardLayout() {
                   <span className="nav-icon" aria-hidden="true">
                     <FiLayers size={17} />
                   </span>
-                      <span className="nav-text">Equipments</span>
-                    </NavLink>
+                  <span className="nav-text">Equipments</span>
+                </NavLink>
 
-                    <p className="sidebar-section-label">COLLABORATION</p>
+                <p className="sidebar-section-label">COLLABORATION</p>
 
-                    {/* Shared Equipment Discovery for Department Head & Institution Administrator */}
-                    {(isDepartmentHead || isInstitutionAdmin) && (
-                        <NavLink
-                            to="/dashboard/sharing/discovery"
-                            className={({ isActive }) =>
-                                `sidebar-nav-item ${isActive ? "active" : ""}`
-                            }
-                            onClick={() => setMobileOpen(false)}
-                            title="Discover & Request Equipment from Partner Institutions"
-                        >
+                {isDepartmentHead && (
+                  <NavLink
+                    to="/dashboard/sharing/discovery"
+                    className={({ isActive }) =>
+                      `sidebar-nav-item ${isActive ? "active" : ""}`
+                    }
+                    onClick={() => setMobileOpen(false)}
+                    title="Request Equipment from Partner Institutions"
+                  >
                     <span className="nav-icon" aria-hidden="true">
                       <FiShare2 size={17} />
                     </span>
-                          <span className="nav-text">
-                      Shared Discovery
-                    </span>
-                        </NavLink>
-                    )}
+                    <span className="nav-text">Inter-Institution Requests</span>
+                  </NavLink>
+                )}
 
-                    {/* Sharing Contracts & Access Requests management */}
-                    <NavLink
-                        to="/dashboard/sharing/agreements"
-                        className={({ isActive }) =>
-                            `sidebar-nav-item ${isActive ? "active" : ""}`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                        title={
-                          isInstitutionAdmin
-                              ? "Review & Manage Inter-Institution Access Requests"
-                              : "Sharing Agreements & Requests"
-                        }
-                    >
+                <NavLink
+                  to="/dashboard/sharing/agreements"
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title={
+                    isInstitutionAdmin
+                      ? "Review & Manage Inter-Institution Access Requests"
+                      : "Sharing Agreements & Requests"
+                  }
+                >
                   <span className="nav-icon" aria-hidden="true">
                     <FiFileText size={17} />
                   </span>
-                      <span className="nav-text">
+                  <span className="nav-text">
                     {isInstitutionAdmin
-                        ? "Sharing Requests & Contracts"
-                        : "Sharing Contracts"}
+                      ? "Sharing Requests & Contracts"
+                      : "Sharing Contracts"}
                   </span>
                     </NavLink>
 
@@ -1015,50 +806,57 @@ function DashboardLayout() {
                       </span>
                             <span className="nav-text">Sharing Analytics</span>
                           </NavLink>
-
-                          <NavLink
-                              to="/dashboard/reports"
-                              className={({ isActive }) =>
-                                  `sidebar-nav-item ${isActive ? "active" : ""}`
-                              }
-                              onClick={() => setMobileOpen(false)}
-                              title="Analytics Reports & PDF/Excel Export"
-                          >
-                      <span className="nav-icon" aria-hidden="true">
-                        <FiDownload size={17} />
-                      </span>
-                            <span className="nav-text">Reports &amp; Export</span>
-                          </NavLink>
                         </>
                     )}
 
-                    <NavLink
-                        to="/dashboard/notifications"
-                        className={({ isActive }) =>
-                            `sidebar-nav-item ${isActive ? "active" : ""}`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                        title="Notifications Center & Preferences"
-                    >
-                  <span className="nav-icon" aria-hidden="true">
-                    <FiBell size={17} />
-                  </span>
-                      <span className="nav-text">Notifications</span>
-                    </NavLink>
-                  </>
-              ) : (
-                  /* Fallback Generic Roles */
-                  <>
-                    <p className="sidebar-section-label">WORKSPACE</p>
+                {/* Reports - Available to all staff roles, including technicians */}
+                <p className="sidebar-section-label">REPORTING</p>
 
-                    <NavLink
-                        to="/dashboard/utilization"
-                        className={({ isActive }) =>
-                            `sidebar-nav-item ${isActive ? "active" : ""}`
-                        }
-                        onClick={() => setMobileOpen(false)}
-                        title="Live Utilization"
-                    >
+                <NavLink
+                  to="/dashboard/reports"
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="Generate and Export Reports"
+                >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiFileText size={17} />
+                  </span>
+                  <span className="nav-text">Reports</span>
+                </NavLink>
+
+                {/* Billing & Invoices */}
+              {(isLabManager || isDepartmentHead || isInstitutionAdmin) && (
+                <NavLink
+                  to="/dashboard/billing/invoices"
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="View Billing and Invoices"
+                >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiFileText size={17} />
+                  </span>
+                  <span className="nav-text">Billing & Invoices</span>
+                </NavLink>
+              )}
+
+                
+              </>
+            ) : (
+              <>
+                <p className="sidebar-section-label">WORKSPACE</p>
+
+                <NavLink
+                  to="/dashboard/utilization"
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="Live Utilization"
+                >
                   <span className="nav-icon" aria-hidden="true">
                     <FiActivity size={17} />
                   </span>
@@ -1097,12 +895,12 @@ function DashboardLayout() {
             </nav>
           </aside>
 
-          {/* Main Content Body */}
-          <main className="dashboard-main" id="main-content">
-            <Outlet />
-          </main>
-        </div>
+          {/* Main Conte Body */}
+                  <main className="dashboard-main" id="main-content">
+          <Outlet />
+        </main>
       </div>
+    </div>
   );
 }
 
