@@ -5,20 +5,16 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 
 @Entity
 @Table(
-    name = "invoice_items",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "uk_invoice_item_usage_charge",
-            columnNames = "usage_charge_id"
-        )
-    },
-    indexes = {
-        @Index(name = "idx_invoice_item_invoice", columnList = "invoice_id")
-    }
+        name = "invoice_items",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_invoice_item_usage_charge",
+                        columnNames = "usage_charge_id"
+                )
+        }
 )
 @Getter
 @Setter
@@ -36,23 +32,18 @@ public class InvoiceItem {
     private Invoice invoice;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(
-        name = "usage_charge_id",
-        nullable = false,
-        unique = true
-    )
+    @JoinColumn(name = "usage_charge_id", nullable = false, unique = true)
     private UsageCharge usageCharge;
 
-    @Column(name = "amount", nullable = false, precision = 14, scale = 2)
+    @Column(nullable = false, length = 500)
+    private String description;
+
+    @Column(name = "used_minutes", nullable = false)
+    private Integer usedMinutes;
+
+    @Column(name = "hourly_rate", nullable = false, precision = 12, scale = 2)
+    private BigDecimal hourlyRate;
+
+    @Column(name = "amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
-
-    @PrePersist
-    protected void onCreate() {
-        if (createdAt == null) {
-            createdAt = Instant.now();
-        }
-    }
 }

@@ -7,20 +7,28 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(
-    name = "invoices",
-    uniqueConstraints = {
-        @UniqueConstraint(name = "uk_invoice_number", columnNames = "invoice_number")
-    },
-    indexes = {
-        @Index(name = "idx_invoice_issuer", columnList = "issuer_institution_id"),
-        @Index(name = "idx_invoice_billed_institution", columnList = "billed_institution_id"),
-        @Index(name = "idx_invoice_department", columnList = "billed_department_id"),
-        @Index(name = "idx_invoice_status", columnList = "status"),
-        @Index(name = "idx_invoice_period", columnList = "period_start, period_end")
-    }
+        name = "invoices",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_invoice_institutions_period",
+                        columnNames = {
+                                "owner_institution_id",
+                                "partner_institution_id",
+                                "billing_year",
+                                "billing_month"
+                        }
+                )
+        },
+        indexes = {
+                @Index(name = "idx_invoice_owner", columnList = "owner_institution_id"),
+                @Index(name = "idx_invoice_partner", columnList = "partner_institution_id"),
+                @Index(name = "idx_invoice_status", columnList = "status")
+        }
 )
 @Getter
 @Setter
@@ -33,59 +41,48 @@ public class Invoice {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "invoice_number", nullable = false, unique = true, length = 30)
+    @Column(name = "invoice_number", nullable = false, unique = true)
     private String invoiceNumber;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "invoice_type", nullable = false, length = 30)
-    private InvoiceType invoiceType;
+    @Column(name = "owner_institution_id", nullable = false)
+    private Long ownerInstitutionId;
 
-    @Column(name = "issuer_institution_id", nullable = false)
-    private Long issuerInstitutionId;
+    @Column(name = "partner_institution_id", nullable = false)
+    private Long partnerInstitutionId;
 
-    @Column(name = "billed_institution_id")
-    private Long billedInstitutionId;
+    @Column(name = "billing_year", nullable = false)
+    private Integer billingYear;
 
-    @Column(name = "billed_department_id")
-    private Long billedDepartmentId;
+    @Column(name = "billing_month", nullable = false)
+    private Integer billingMonth;
 
-    @Column(name = "period_start", nullable = false)
-    private Instant periodStart;
-
-    @Column(name = "period_end", nullable = false)
-    private Instant periodEnd;
-
-    @Column(nullable = false, precision = 14, scale = 2)
+    @Column(name = "subtotal", nullable = false, precision = 12, scale = 2)
     private BigDecimal subtotal;
 
-    @Column(name = "tax_percentage", nullable = false, precision = 5, scale = 2)
-    private BigDecimal taxPercentage;
-
-    @Column(name = "tax_amount", nullable = false, precision = 14, scale = 2)
-    private BigDecimal taxAmount;
-
-    @Column(nullable = false, precision = 14, scale = 2)
-    private BigDecimal total;
-
-    @Column(name = "due_date")
-    private LocalDate dueDate;
+    @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
+    private BigDecimal totalAmount;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
     private InvoiceStatus status = InvoiceStatus.DRAFT;
 
-    @Column(name = "issued_at")
-    private Instant issuedAt;
+    @Column(name = "invoice_date")
+    private LocalDate invoiceDate;
+
+    @Column(name = "due_date")
+    private LocalDate dueDate;
 
     @Column(name = "paid_at")
     private Instant paidAt;
 
-    @Column(name = "cancelled_at")
-    private Instant cancelledAt;
-
-    @Column(name = "created_by", nullable = false)
-    private Long createdBy;
+    @OneToMany(
+            mappedBy = "invoice",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @Builder.Default
+    private List<InvoiceItem> items = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -102,10 +99,12 @@ public class Invoice {
         if (status == null) {
             status = InvoiceStatus.DRAFT;
         }
-        if (subtotal == null) subtotal = BigDecimal.ZERO;
-        if (taxPercentage == null) taxPercentage = BigDecimal.ZERO;
-        if (taxAmount == null) taxAmount = BigDecimal.ZERO;
-        if (total == null) total = BigDecimal.ZERO;
+        if (subtotal == null) {
+            subtotal = BigDecimal.ZERO;
+        }
+        if (totalAmount == null) {
+            totalAmount = BigDecimal.ZERO;
+        }
     }
 
     @PreUpdate

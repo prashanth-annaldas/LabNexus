@@ -1,44 +1,39 @@
-
 package com.campus.lab_resource_platform.billing.dto;
 
 import com.campus.lab_resource_platform.billing.entity.InvoiceStatus;
-import com.campus.lab_resource_platform.billing.entity.InvoiceType;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class InvoiceResponse {
 
     private Long id;
     private String invoiceNumber;
-    private InvoiceType invoiceType;
 
-    private Long issuerInstitutionId;
-    private Long billedInstitutionId;
-    private Long billedDepartmentId;
+    private Long ownerInstitutionId;
+    private Long partnerInstitutionId;
 
-    private Instant periodStart;
-    private Instant periodEnd;
+    private Integer billingYear;
+    private Integer billingMonth;
 
     private BigDecimal subtotal;
-    private BigDecimal taxPercentage;
-    private BigDecimal taxAmount;
-    private BigDecimal total;
+    private BigDecimal totalAmount;
 
-    private LocalDate dueDate;
     private InvoiceStatus status;
 
-    private Instant issuedAt;
+    private LocalDate invoiceDate;
+    private LocalDate dueDate;
     private Instant paidAt;
-    private Instant cancelledAt;
-    private Instant createdAt;
 
-    private boolean overdue;
+    private List<InvoiceItemResponse> items;
 }

@@ -15,6 +15,7 @@ import {
   FiHome,
   FiLayers,
   FiClipboard,
+    FiCreditCard,
   FiCalendar,
   FiActivity,
   FiBarChart2,
@@ -24,6 +25,7 @@ import {
   FiTrendingUp,
   FiMenu,
   FiChevronDown,
+  FiTool,
 } from "react-icons/fi";
 
 function DashboardLayout() {
@@ -56,6 +58,7 @@ function DashboardLayout() {
           searchInputRef.current.select();
         }
       }
+
       if (e.key === "Escape") {
         if (profileDropdownOpen) {
           setProfileDropdownOpen(false);
@@ -67,19 +70,25 @@ function DashboardLayout() {
         }
       }
     }
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [showSearch, profileDropdownOpen]);
 
   useEffect(() => {
     function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      if (
+          dropdownRef.current &&
+          !dropdownRef.current.contains(event.target)
+      ) {
         setProfileDropdownOpen(false);
       }
     }
+
     if (profileDropdownOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
@@ -141,13 +150,18 @@ function DashboardLayout() {
     }
   }
 
-  const userInitial = (user?.fullName || user?.name || user?.email || "U")
-    .charAt(0)
-    .toUpperCase();
+  const userInitial = (
+      user?.fullName ||
+      user?.name ||
+      user?.email ||
+      "U"
+  )
+      .charAt(0)
+      .toUpperCase();
 
   const formattedRole = user?.role
-    ? user.role.replaceAll("_", " ")
-    : "RESEARCHER";
+      ? user.role.replaceAll("_", " ")
+      : "RESEARCHER";
 
   return (
     <div className={`dashboard-shell ${sidebarCollapsed ? "sidebar-is-collapsed" : ""}`}>
@@ -187,30 +201,38 @@ function DashboardLayout() {
               <span className="navbar-search-icon" aria-hidden="true">
                 <FiSearch size={15} />
               </span>
-              <input
-                ref={searchInputRef}
-                type="text"
-                className="navbar-search-input"
-                placeholder={searchPlaceholder || "Search resources, equipment, bookings..."}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                aria-label="Search current workspace"
-              />
-              {searchTerm ? (
-                <button
-                  type="button"
-                  className="navbar-search-clear"
-                  onClick={() => {
-                    setSearchTerm("");
-                    searchInputRef.current?.focus();
-                  }}
-                  title="Clear search query"
-                  aria-label="Clear search query"
-                >
-                  <FiX size={14} />
-                </button>
-              ) : (
-                <span className="navbar-search-kbd" title="Press Ctrl+K to search">
+
+                  <input
+                      ref={searchInputRef}
+                      type="text"
+                      className="navbar-search-input"
+                      placeholder={
+                          searchPlaceholder ||
+                          "Search resources, equipment, bookings..."
+                      }
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      aria-label="Search current workspace"
+                  />
+
+                  {searchTerm ? (
+                      <button
+                          type="button"
+                          className="navbar-search-clear"
+                          onClick={() => {
+                            setSearchTerm("");
+                            searchInputRef.current?.focus();
+                          }}
+                          title="Clear search query"
+                          aria-label="Clear search query"
+                      >
+                        <FiX size={14} />
+                      </button>
+                  ) : (
+                      <span
+                          className="navbar-search-kbd"
+                          title="Press Ctrl+K to search"
+                      >
                   Ctrl+K
                 </span>
               )}
@@ -232,7 +254,8 @@ function DashboardLayout() {
             <span className="enterprise-avatar-circle" aria-hidden="true">
               {userInitial}
             </span>
-            <div className="enterprise-user-meta">
+
+              <div className="enterprise-user-meta">
               <span className="enterprise-user-name">
                 {user?.fullName || user?.name || "Account"}
               </span>
@@ -249,53 +272,65 @@ function DashboardLayout() {
                 <span className="profile-dropdown-role">{formattedRole}</span>
               </div>
 
-              <div className="profile-dropdown-divider" />
+                  <div className="profile-dropdown-divider" />
 
-              <Link
-                to="/dashboard/profile"
-                className="profile-dropdown-item"
-                role="menuitem"
-                onClick={() => setProfileDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon" aria-hidden="true">
+                  <Link
+                      to="/dashboard/profile"
+                      className="profile-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setProfileDropdownOpen(false)}
+                  >
+                <span
+                    className="dropdown-item-icon"
+                    aria-hidden="true"
+                >
                   <FiUser size={15} />
                 </span>
-                <span>Profile Details</span>
-              </Link>
+                    <span>Profile Details</span>
+                  </Link>
 
-              <Link
-                to="/dashboard/account-settings"
-                className="profile-dropdown-item"
-                role="menuitem"
-                onClick={() => setProfileDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon" aria-hidden="true">
+                  <Link
+                      to="/dashboard/account-settings"
+                      className="profile-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setProfileDropdownOpen(false)}
+                  >
+                <span
+                    className="dropdown-item-icon"
+                    aria-hidden="true"
+                >
                   <FiSettings size={15} />
                 </span>
-                <span>Account Settings</span>
-              </Link>
+                    <span>Account Settings</span>
+                  </Link>
 
-              <Link
-                to="/forgot-password"
-                className="profile-dropdown-item"
-                role="menuitem"
-                onClick={() => setProfileDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon" aria-hidden="true">
+                  <Link
+                      to="/forgot-password"
+                      className="profile-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setProfileDropdownOpen(false)}
+                  >
+                <span
+                    className="dropdown-item-icon"
+                    aria-hidden="true"
+                >
                   <FiKey size={15} />
                 </span>
-                <span>Reset Password</span>
-              </Link>
+                    <span>Reset Password</span>
+                  </Link>
 
-              <div className="profile-dropdown-divider" />
+                  <div className="profile-dropdown-divider" />
 
-              <button
-                type="button"
-                className="profile-dropdown-item logout"
-                role="menuitem"
-                onClick={handleLogout}
-              >
-                <span className="dropdown-item-icon" aria-hidden="true">
+                  <button
+                      type="button"
+                      className="profile-dropdown-item logout"
+                      role="menuitem"
+                      onClick={handleLogout}
+                  >
+                <span
+                    className="dropdown-item-icon"
+                    aria-hidden="true"
+                >
                   <FiLogOut size={15} />
                 </span>
                 <span>Log out</span>
@@ -330,131 +365,157 @@ function DashboardLayout() {
                     `sidebar-nav-item ${isActive ? "active" : ""}`
                   }
                   onClick={() => setMobileOpen(false)}
-                  title="System Admin Dashboard"
-                >
+                  aria-hidden="true"
+              />
+          )}
+
+          {/* Deep Navy Enterprise Sidebar */}
+          <aside
+              className={`sidebar ${
+                  sidebarCollapsed ? "collapsed" : ""
+              } ${mobileOpen ? "mobile-open" : ""}`}
+              aria-label="Workspace Navigation"
+          >
+            <nav className="sidebar-nav">
+              {isSystemAdmin ? (
+                  /* System Admin Specific Navigation */
+                  <>
+                    <p className="sidebar-section-label">OVERVIEW</p>
+
+                    <NavLink
+                        to="/dashboard/admin"
+                        end
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="System Admin Dashboard"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiHome size={17} />
                   </span>
-                  <span className="nav-text">Dashboard</span>
-                </NavLink>
+                      <span className="nav-text">Dashboard</span>
+                    </NavLink>
 
-                <p className="sidebar-section-label">OPERATIONS</p>
+                    <p className="sidebar-section-label">OPERATIONS</p>
 
-                <NavLink
-                  to="/dashboard/admin/equipments"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Equipments Catalog"
-                >
+                    <NavLink
+                        to="/dashboard/admin/equipments"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Equipments Catalog"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiLayers size={17} />
                   </span>
-                  <span className="nav-text">Equipments</span>
-                </NavLink>
+                      <span className="nav-text">Equipments</span>
+                    </NavLink>
 
-                <NavLink
-                  to="/dashboard/admin/bookings"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Bookings & Approvals"
-                >
+                    <NavLink
+                        to="/dashboard/admin/bookings"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Bookings & Approvals"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiCalendar size={17} />
                   </span>
-                  <span className="nav-text">Bookings</span>
-                </NavLink>
+                      <span className="nav-text">Bookings</span>
+                    </NavLink>
 
-                <p className="sidebar-section-label">COLLABORATION</p>
+                    <p className="sidebar-section-label">COLLABORATION</p>
 
-                <NavLink
-                  to="/dashboard/sharing/discovery"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Inter-Institution Resource Discovery"
-                >
+                    <NavLink
+                        to="/dashboard/sharing/discovery"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Inter-Institution Resource Discovery"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiShare2 size={17} />
                   </span>
-                  <span className="nav-text">Cross-Institution</span>
-                </NavLink>
+                      <span className="nav-text">Cross-Institution</span>
+                    </NavLink>
 
-                <NavLink
-                  to="/dashboard/admin/role-requests"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Role Elevation Requests"
-                >
+                    <NavLink
+                        to="/dashboard/admin/role-requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Role Elevation Requests"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiClipboard size={17} />
                   </span>
-                  <span className="nav-text">Role Requests</span>
-                </NavLink>
+                      <span className="nav-text">Role Requests</span>
+                    </NavLink>
 
-                <NavLink
-                  to="/dashboard/sharing/agreements"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Sharing Agreements & Contracts"
-                >
+                    <NavLink
+                        to="/dashboard/sharing/agreements"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Sharing Agreements & Contracts"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiFileText size={17} />
                   </span>
-                  <span className="nav-text">Sharing Contracts</span>
-                </NavLink>
+                      <span className="nav-text">Sharing Contracts</span>
+                    </NavLink>
 
-                <p className="sidebar-section-label">MONITORING &amp; METRICS</p>
+                    <p className="sidebar-section-label">
+                      MONITORING &amp; METRICS
+                    </p>
 
-                <NavLink
-                  to="/dashboard/utilization"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Live Telemetry & Utilization"
-                >
+                    <NavLink
+                        to="/dashboard/utilization"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Live Telemetry & Utilization"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiActivity size={17} />
                   </span>
-                  <span className="nav-text">Live Utilization</span>
-                </NavLink>
+                      <span className="nav-text">Live Utilization</span>
+                    </NavLink>
 
-                <NavLink
-                  to="/dashboard/analytics"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Utilization Analytics Engine"
-                >
+                    <NavLink
+                        to="/dashboard/analytics"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Utilization Analytics Engine"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiBarChart2 size={17} />
                   </span>
-                  <span className="nav-text">Analytics Engine</span>
-                </NavLink>
+                      <span className="nav-text">Analytics Engine</span>
+                    </NavLink>
 
-                <NavLink
-                  to="/dashboard/sharing/analytics"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Inter-Institution Sharing Analytics"
-                >
+                    <NavLink
+                        to="/dashboard/sharing/analytics"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Inter-Institution Sharing Analytics"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiTrendingUp size={17} />
                   </span>
-                  <span className="nav-text">Sharing Analytics</span>
-                </NavLink>
+                      <span className="nav-text">Sharing Analytics</span>
+                    </NavLink>
 
                 {/* Reports - System Administrator */}
                 <NavLink
@@ -473,14 +534,14 @@ function DashboardLayout() {
 
                 <p className="sidebar-section-label">ADMINISTRATION</p>
 
-                <NavLink
-                  to="/dashboard/admin/accounts"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Manage User Accounts & Roles"
-                >
+                    <NavLink
+                        to="/dashboard/admin/accounts"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Manage User Accounts & Roles"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiUsers size={17} />
                   </span>
@@ -503,51 +564,68 @@ function DashboardLayout() {
                   <span className="nav-icon" aria-hidden="true">
                     <FiHome size={17} />
                   </span>
-                  <span className="nav-text">Dashboard</span>
-                </NavLink>
+                      <span className="nav-text">Dashboard</span>
+                    </NavLink>
 
-                <p className="sidebar-section-label">RESEARCH WORKSPACE</p>
+                    <p className="sidebar-section-label">
+                      RESEARCH WORKSPACE
+                    </p>
 
-                <NavLink
-                  to="/dashboard/student/equipments"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Equipment Catalog"
-                >
+                    <NavLink
+                        to="/dashboard/student/equipments"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Equipment Catalog"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiLayers size={17} />
                   </span>
-                  <span className="nav-text">Equipments</span>
-                </NavLink>
+                      <span className="nav-text">Equipments</span>
+                    </NavLink>
 
-                <p className="sidebar-section-label">MY RESERVATIONS</p>
+                    <p className="sidebar-section-label">
+                      MY RESERVATIONS
+                    </p>
 
-                <NavLink
-                  to="/dashboard/student/bookings"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="My Booking History & Waitlist"
-                >
+                    <NavLink
+                        to="/dashboard/student/bookings"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="My Booking History & Waitlist"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiCalendar size={17} />
                   </span>
-                  <span className="nav-text">Booking History</span>
-                </NavLink>
+                      <span className="nav-text">Booking History</span>
+                    </NavLink>
+                    <NavLink
+                        to="/dashboard/maintenance/requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Maintenance Requests"
+                    >
+    <span className="nav-icon" aria-hidden="true">
+        <FiTool size={17} />
+    </span>
+                      <span className="nav-text">Maintenance Requests</span>
+                    </NavLink>
 
-                <p className="sidebar-section-label">MONITORING</p>
+                    <p className="sidebar-section-label">MONITORING</p>
 
-                <NavLink
-                  to="/dashboard/utilization"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Live Telemetry Monitoring"
-                >
+                    <NavLink
+                        to="/dashboard/utilization"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Live Telemetry Monitoring"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiActivity size={17} />
                   </span>
@@ -570,19 +648,19 @@ function DashboardLayout() {
                   <span className="nav-icon" aria-hidden="true">
                     <FiHome size={17} />
                   </span>
-                  <span className="nav-text">Dashboard</span>
-                </NavLink>
+                      <span className="nav-text">Dashboard</span>
+                    </NavLink>
 
-                <p className="sidebar-section-label">LAB INVENTORY</p>
+                    <p className="sidebar-section-label">LAB INVENTORY</p>
 
-                <NavLink
-                  to={getStaffEquipmentsPath()}
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Equipments Management"
-                >
+                    <NavLink
+                        to={getStaffEquipmentsPath()}
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Equipments Management"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiLayers size={17} />
                   </span>
@@ -627,71 +705,129 @@ function DashboardLayout() {
                       ? "Sharing Requests & Contracts"
                       : "Sharing Contracts"}
                   </span>
-                </NavLink>
+                    </NavLink>
 
-                <p className="sidebar-section-label">OPERATIONS</p>
+                    <p className="sidebar-section-label">OPERATIONS</p>
+                    {/* Calibration */}
+                    {!isStudent && (
+                        <NavLink
+                            to="/dashboard/calibration"
+                            className={({ isActive }) =>
+                                `sidebar-nav-item ${isActive ? "active" : ""}`
+                            }
+                            onClick={() => setMobileOpen(false)}
+                            title="Calibration Management"
+                        >
+        <span className="nav-icon" aria-hidden="true">
+            <FiActivity size={17} />
+        </span>
+                          <span className="nav-text">Calibration</span>
+                        </NavLink>
+                    )}
 
-                <NavLink
-                  to={getStaffBookingsPath()}
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Bookings & Approvals"
-                >
+                    {/* Maintenance & Work Orders */}
+                    <NavLink
+                        to="/dashboard/maintenance/work-orders"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Maintenance & Work Orders"
+                    >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiTool size={17} />
+                  </span>
+                      <span className="nav-text">Maintenance</span>
+                    </NavLink>
+                    <NavLink
+                        to="/dashboard/maintenance/requests"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Maintenance Requests"
+                    >
+    <span className="nav-icon" aria-hidden="true">
+        <FiTool size={17} />
+    </span>
+                      <span className="nav-text">Maintenance Requests</span>
+                    </NavLink>
+                    <NavLink
+                        to="/dashboard/billing"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                    >
+  <span className="nav-icon">
+    <FiCreditCard size={17} />
+  </span>
+                      <span className="nav-text">Cost & Billing</span>
+                    </NavLink>
+
+                    <NavLink
+                        to={getStaffBookingsPath()}
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Bookings & Approvals"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiCalendar size={17} />
                   </span>
-                  <span className="nav-text">Bookings</span>
-                </NavLink>
+                      <span className="nav-text">Bookings</span>
+                    </NavLink>
 
-                <p className="sidebar-section-label">MONITORING</p>
+                    <p className="sidebar-section-label">MONITORING</p>
 
-                <NavLink
-                  to="/dashboard/utilization"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Live Telemetry & Utilization"
-                >
+                    <NavLink
+                        to="/dashboard/utilization"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Live Telemetry & Utilization"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiActivity size={17} />
                   </span>
-                  <span className="nav-text">Live Utilization</span>
-                </NavLink>
+                      <span className="nav-text">Live Utilization</span>
+                    </NavLink>
 
-                {canAccessAnalytics && (
-                  <>
-                    <p className="sidebar-section-label">ANALYTICS</p>
+                    {canAccessAnalytics && (
+                        <>
+                          <p className="sidebar-section-label">ANALYTICS</p>
 
-                    <NavLink
-                      to="/dashboard/analytics"
-                      className={({ isActive }) =>
-                        `sidebar-nav-item ${isActive ? "active" : ""}`
-                      }
-                      onClick={() => setMobileOpen(false)}
-                      title="Utilization Analytics Engine"
-                    >
+                          <NavLink
+                              to="/dashboard/analytics"
+                              className={({ isActive }) =>
+                                  `sidebar-nav-item ${isActive ? "active" : ""}`
+                              }
+                              onClick={() => setMobileOpen(false)}
+                              title="Utilization Analytics Engine"
+                          >
                       <span className="nav-icon" aria-hidden="true">
                         <FiBarChart2 size={17} />
                       </span>
-                      <span className="nav-text">Analytics Engine</span>
-                    </NavLink>
+                            <span className="nav-text">Analytics Engine</span>
+                          </NavLink>
 
-                    <NavLink
-                      to="/dashboard/sharing/analytics"
-                      className={({ isActive }) =>
-                        `sidebar-nav-item ${isActive ? "active" : ""}`
-                      }
-                      onClick={() => setMobileOpen(false)}
-                      title="Inter-Institution Sharing Analytics"
-                    >
+                          <NavLink
+                              to="/dashboard/sharing/analytics"
+                              className={({ isActive }) =>
+                                  `sidebar-nav-item ${isActive ? "active" : ""}`
+                              }
+                              onClick={() => setMobileOpen(false)}
+                              title="Inter-Institution Sharing Analytics"
+                          >
                       <span className="nav-icon" aria-hidden="true">
                         <FiTrendingUp size={17} />
                       </span>
-                      <span className="nav-text">Sharing Analytics</span>
-                    </NavLink>
+                            <span className="nav-text">Sharing Analytics</span>
+                          </NavLink>
+                        </>
+                    )}
                   </>
                 )}
 
@@ -746,42 +882,43 @@ function DashboardLayout() {
                   <span className="nav-icon" aria-hidden="true">
                     <FiActivity size={17} />
                   </span>
-                  <span className="nav-text">Live Utilization</span>
-                </NavLink>
+                      <span className="nav-text">Live Utilization</span>
+                    </NavLink>
 
-                <NavLink
-                  to="/dashboard/profile"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Profile"
-                >
+                    <NavLink
+                        to="/dashboard/profile"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Profile"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiUser size={17} />
                   </span>
-                  <span className="nav-text">Profile</span>
-                </NavLink>
+                      <span className="nav-text">Profile</span>
+                    </NavLink>
 
-                <NavLink
-                  to="/dashboard/account-settings"
-                  className={({ isActive }) =>
-                    `sidebar-nav-item ${isActive ? "active" : ""}`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                  title="Account Settings"
-                >
+                    <NavLink
+                        to="/dashboard/account-settings"
+                        className={({ isActive }) =>
+                            `sidebar-nav-item ${isActive ? "active" : ""}`
+                        }
+                        onClick={() => setMobileOpen(false)}
+                        title="Account Settings"
+                    >
                   <span className="nav-icon" aria-hidden="true">
                     <FiSettings size={17} />
                   </span>
-                  <span className="nav-text">Account Settings</span>
-                </NavLink>
-              </>
-            )}
-          </nav>
-        </aside>
+                      <span className="nav-text">Account Settings</span>
+                    </NavLink>
+                  </>
+              )}
+            </nav>
+          </aside>
 
-        <main className="dashboard-main" id="main-content">
+          {/* Main Conte Body */}
+                  <main className="dashboard-main" id="main-content">
           <Outlet />
         </main>
       </div>
