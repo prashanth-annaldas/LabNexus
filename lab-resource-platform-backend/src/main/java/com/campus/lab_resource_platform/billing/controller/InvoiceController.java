@@ -14,8 +14,8 @@ import org.springframework.security.core.Authentication;
 
 import com.campus.lab_resource_platform.billing.entity.Invoice;
 import com.campus.lab_resource_platform.billing.entity.InvoiceItem;
-
-import com.campus.lab_resource_platform.billing.service.InvoiceService;
+import com.campus.lab_resource_platform.user.entity.User;
+import com.campus.lab_resource_platform.user.repository.UserRepository;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,14 +28,17 @@ public class InvoiceController {
 
     private final InvoiceService invoiceService;
     private final InvoicePdfExportService invoicePdfExportService;
+    private final UserRepository userRepository;
 
     public InvoiceController(
         InvoiceService invoiceService,
-        InvoicePdfExportService invoicePdfExportService) {
+        InvoicePdfExportService invoicePdfExportService,
+        UserRepository userRepository) {
 
-    this.invoiceService = invoiceService;
-    this.invoicePdfExportService = invoicePdfExportService;
-}
+        this.invoiceService = invoiceService;
+        this.invoicePdfExportService = invoicePdfExportService;
+        this.userRepository = userRepository;
+    }
 
     // Generate monthly invoices
     @PostMapping("/generate")
@@ -61,11 +64,14 @@ public class InvoiceController {
     // Get invoices issued by an institution
     @GetMapping("/issued")
     public ResponseEntity<List<InvoiceResponse>> getIssuedInvoices(
-            @RequestParam Long institutionId) {
+            @RequestParam(required = false) Long institutionId,
+            Authentication authentication) {
+
+        Long resolvedInstitutionId = resolveInstitutionId(institutionId, authentication);
 
         List<InvoiceResponse> response =
                 invoiceService
-                        .getInvoicesIssuedByInstitution(institutionId)
+                        .getInvoicesIssuedByInstitution(resolvedInstitutionId)
                         .stream()
                         .map(this::mapToResponse)
                         .toList();
@@ -76,16 +82,32 @@ public class InvoiceController {
     // Get invoices received by an institution
     @GetMapping("/received")
     public ResponseEntity<List<InvoiceResponse>> getReceivedInvoices(
-            @RequestParam Long institutionId) {
+            @RequestParam(required = false) Long institutionId,
+            Authentication authentication) {
+
+        Long resolvedInstitutionId = resolveInstitutionId(institutionId, authentication);
 
         List<InvoiceResponse> response =
                 invoiceService
-                        .getInvoicesReceivedByInstitution(institutionId)
+                        .getInvoicesReceivedByInstitution(resolvedInstitutionId)
                         .stream()
                         .map(this::mapToResponse)
                         .toList();
 
         return ResponseEntity.ok(response);
+    }
+
+    private Long resolveInstitutionId(Long institutionId, Authentication authentication) {
+        if (institutionId != null) {
+            return institutionId;
+        }
+        if (authentication != null && authentication.getName() != null) {
+            User user = userRepository.findByEmail(authentication.getName()).orElse(null);
+            if (user != null) {
+                return user.getInstitutionId() != null ? user.getInstitutionId() : user.getCollegeId();
+            }
+        }
+        throw new IllegalArgumentException("institutionId is required");
     }
 
     // Get invoice by ID

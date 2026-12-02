@@ -37,7 +37,7 @@ export default function InstitutionAdminDashboard() {
       const [equipRes, agreeRes, reqRes, summaryRes] = await Promise.allSettled([
         api.get("/api/equipment"),
         api.get("/api/sharing/agreements"),
-        api.get("/api/sharing/access-requests"),
+        api.get("/api/sharing/access-requests/owner-institution", { params: { page: 0, size: 100 } }),
         api.get("/api/sharing/analytics/summary"),
       ]);
 
