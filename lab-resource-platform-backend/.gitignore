@@ -13,7 +13,16 @@ target/
 .springBeans
 .sts4-cache
 
+### Local environment files and secrets ###
 .env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+### Generated uploads ###
+uploads/
 
 ### IntelliJ IDEA ###
 .idea
@@ -34,24 +43,9 @@ build/
 ### VS Code ###
 .vscode/
 
-
-# Local secrets
-.env
-
-# Postman collections and local settings
+### Local files ###
 /postman/
 /.postman/
-@"
-
-# Additional local environment files
-.env.*
-!.env.example
-**/.env
-**/.env.*
-!**/.env.example
-
-# Generated Maven argument files
 argfile.txt
 cp.txt
 cp_args.txt
-"@ | Add-Content .gitignore

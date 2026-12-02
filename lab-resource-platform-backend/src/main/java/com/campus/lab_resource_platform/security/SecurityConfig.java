@@ -230,11 +230,9 @@ public class SecurityConfig {
                                 "INSTITUTION_ADMINISTRATOR"
                         )
 
-                        // Billing, Charges, and Budgets (T3)
+                        // Billing, Charges, Budgets and Invoices (T3/T4)
                         .requestMatchers("/api/billing/**")
                         .hasAnyRole(
-                                "RESEARCHER_STUDENT",
-                                "LAB_TECHNICIAN",
                                 "LAB_MANAGER",
                                 "DEPARTMENT_HEAD",
                                 "INSTITUTION_ADMINISTRATOR"

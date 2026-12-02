@@ -14,4 +14,7 @@ public interface CalibrationRecordRepository
 
     Optional<CalibrationRecord> findByIdAndEquipmentId(
             Long id, Long equipmentId);
+
+    List<CalibrationRecord> findByNextCalibrationDateBefore(
+            java.time.LocalDate date);
 }

@@ -174,4 +174,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
           AND b.external = true
     """)
     List<Booking> findExternalBookingsByEquipmentId(@Param("equipmentId") Long equipmentId);
+
+    @EntityGraph(attributePaths = {"equipment", "user"})
+    List<Booking> findByStatusAndStartTimeBetween(
+            BookingStatus status, Instant startTimeStart, Instant startTimeEnd);
 }

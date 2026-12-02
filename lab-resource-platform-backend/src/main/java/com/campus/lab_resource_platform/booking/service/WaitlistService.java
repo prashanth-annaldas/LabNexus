@@ -15,10 +15,12 @@ import com.campus.lab_resource_platform.common.exception.ForbiddenException;
 import com.campus.lab_resource_platform.common.exception.ResourceNotFoundException;
 import com.campus.lab_resource_platform.equipment.entity.Equipment;
 import com.campus.lab_resource_platform.equipment.repository.EquipmentRepository;
+import com.campus.lab_resource_platform.notification.service.NotificationService;
 import com.campus.lab_resource_platform.user.entity.User;
 import com.campus.lab_resource_platform.user.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,17 +37,20 @@ public class WaitlistService {
     private final EquipmentRepository equipmentRepository;
     private final UserRepository userRepository;
     private final BookingRepository bookingRepository;
+    private final NotificationService notificationService;
 
     public WaitlistService(
             WaitlistRepository waitlistRepository,
             EquipmentRepository equipmentRepository,
             UserRepository userRepository,
-            BookingRepository bookingRepository
+            BookingRepository bookingRepository,
+            @Lazy NotificationService notificationService
     ) {
         this.waitlistRepository = waitlistRepository;
         this.equipmentRepository = equipmentRepository;
         this.userRepository = userRepository;
         this.bookingRepository = bookingRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -162,6 +167,20 @@ public class WaitlistService {
         entry.setNotifiedAt(Instant.now());
         waitlistRepository.save(entry);
 
+        if (notificationService != null && entry.getUser() != null) {
+            try {
+                notificationService.createNotification(
+                        entry.getUser().getId(),
+                        "WAITLIST_OFFER",
+                        "Waitlist Slot Confirmed",
+                        "Your waitlist entry for " + (entry.getEquipment() != null ? entry.getEquipment().getName() : "equipment")
+                                + " has been promoted to a confirmed booking.",
+                        "BOOKING",
+                        saved.getId()
+                );
+            } catch (Exception ignored) {}
+        }
+
         log.info("Manager {} manually promoted waitlist entry #{} to Booking #{}", approver.getEmail(), waitlistId, saved.getId());
         return BookingResponse.fromEntity(saved);
     }
@@ -235,6 +254,20 @@ public class WaitlistService {
             topCandidate.setConvertedBookingId(savedBooking.getId());
             topCandidate.setNotifiedAt(Instant.now());
             waitlistRepository.save(topCandidate);
+
+            if (notificationService != null && topCandidate.getUser() != null) {
+                try {
+                    notificationService.createNotification(
+                            topCandidate.getUser().getId(),
+                            "WAITLIST_OFFER",
+                            "Waitlist Slot Available",
+                            "A slot has become available for " + (topCandidate.getEquipment() != null ? topCandidate.getEquipment().getName() : "equipment")
+                                    + " and has been reserved for approval.",
+                            "BOOKING",
+                            savedBooking.getId()
+                    );
+                } catch (Exception ignored) {}
+            }
 
             log.info("Auto-promoted waitlist entry #{} to Booking #{} for user {}",
                     topCandidate.getId(), savedBooking.getId(), topCandidate.getUser().getEmail());
