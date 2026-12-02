@@ -1,8 +1,10 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useSearch } from "../context/SearchContext";
+import NotificationBell from "./notifications/NotificationBell";
 import {
   FiSearch,
   FiX,
@@ -42,9 +44,9 @@ function DashboardLayout() {
   const isDepartmentHead = user?.role === "DEPARTMENT_HEAD";
   const isLabManager = user?.role === "LAB_MANAGER";
   const isTechnician = user?.role === "LAB_TECHNICIAN";
-  const canAccessAnalytics = isSystemAdmin || isInstitutionAdmin || isDepartmentHead || isLabManager;
+  const canAccessAnalytics =
+    isSystemAdmin || isInstitutionAdmin || isDepartmentHead || isLabManager;
 
-  // Global Ctrl+K (or Cmd+K) shortcut to focus search input
   useEffect(() => {
     function handleKeyDown(e) {
       if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
@@ -57,7 +59,10 @@ function DashboardLayout() {
       if (e.key === "Escape") {
         if (profileDropdownOpen) {
           setProfileDropdownOpen(false);
-        } else if (searchInputRef.current && document.activeElement === searchInputRef.current) {
+        } else if (
+          searchInputRef.current &&
+          document.activeElement === searchInputRef.current
+        ) {
           searchInputRef.current.blur();
         }
       }
@@ -66,7 +71,6 @@ function DashboardLayout() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [showSearch, profileDropdownOpen]);
 
-  // Close profile dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -147,10 +151,8 @@ function DashboardLayout() {
 
   return (
     <div className={`dashboard-shell ${sidebarCollapsed ? "sidebar-is-collapsed" : ""}`}>
-      {/* Fixed Sticky Top Navbar Header */}
       <header className="fixed-top-navbar" role="banner">
         <div className="navbar-left-cluster">
-          {/* Sidebar collapse toggle button */}
           <button
             type="button"
             className="sidebar-toggle-btn"
@@ -167,7 +169,6 @@ function DashboardLayout() {
             <FiMenu size={18} />
           </button>
 
-          {/* Platform brand logo with reload capability */}
           <a
             type="button"
             className="navbar-brand-reload-btn"
@@ -180,7 +181,6 @@ function DashboardLayout() {
           </a>
         </div>
 
-        {/* Dynamic Page-Aware Search Bar in Center Navbar */}
         {showSearch && (
           <div className="navbar-center-search-cluster" role="search">
             <div className="navbar-search-bar">
@@ -218,7 +218,8 @@ function DashboardLayout() {
           </div>
         )}
 
-        {/* Right side Profile Popover Menu */}
+        <NotificationBell />
+
         <div className="navbar-right-cluster" ref={dropdownRef}>
           <button
             type="button"
@@ -235,22 +236,17 @@ function DashboardLayout() {
               <span className="enterprise-user-name">
                 {user?.fullName || user?.name || "Account"}
               </span>
-              <span className="enterprise-user-role">
-                {formattedRole}
-              </span>
+              <span className="enterprise-user-role">{formattedRole}</span>
             </div>
             <FiChevronDown size={14} className="enterprise-chevron-icon" aria-hidden="true" />
           </button>
 
-          {/* Profile Dropdown Popover */}
           {profileDropdownOpen && (
             <div className="profile-dropdown-menu" role="menu" aria-label="Account options">
               <div className="profile-dropdown-header">
                 <strong>{user?.fullName || user?.name || "User"}</strong>
                 <p title={user?.email || ""}>{user?.email || "No email"}</p>
-                <span className="profile-dropdown-role">
-                  {formattedRole}
-                </span>
+                <span className="profile-dropdown-role">{formattedRole}</span>
               </div>
 
               <div className="profile-dropdown-divider" />
@@ -309,9 +305,7 @@ function DashboardLayout() {
         </div>
       </header>
 
-      {/* Main Layout Body (Sidebar + Content Outlet) */}
       <div className="dashboard-container">
-        {/* Backdrop for mobile drawer */}
         {mobileOpen && (
           <div
             className="sidebar-backdrop"
@@ -320,14 +314,12 @@ function DashboardLayout() {
           />
         )}
 
-        {/* Deep Navy Enterprise Sidebar */}
         <aside
           className={`sidebar ${sidebarCollapsed ? "collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}
           aria-label="Workspace Navigation"
         >
           <nav className="sidebar-nav">
             {isSystemAdmin ? (
-              /* System Admin Specific Navigation */
               <>
                 <p className="sidebar-section-label">OVERVIEW</p>
 
@@ -464,6 +456,21 @@ function DashboardLayout() {
                   <span className="nav-text">Sharing Analytics</span>
                 </NavLink>
 
+                {/* Reports - System Administrator */}
+                <NavLink
+                  to="/dashboard/reports"
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="Generate and Export Reports"
+                >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiFileText size={17} />
+                  </span>
+                  <span className="nav-text">Reports</span>
+                </NavLink>
+
                 <p className="sidebar-section-label">ADMINISTRATION</p>
 
                 <NavLink
@@ -481,7 +488,6 @@ function DashboardLayout() {
                 </NavLink>
               </>
             ) : isStudent ? (
-              /* Student / Researcher Navigation */
               <>
                 <p className="sidebar-section-label">OVERVIEW</p>
 
@@ -549,7 +555,6 @@ function DashboardLayout() {
                 </NavLink>
               </>
             ) : isInstitutionAdmin || isDepartmentHead || isLabManager || isTechnician ? (
-              /* Institute Admin, Department Head, Lab Manager, Lab Technician Navigation */
               <>
                 <p className="sidebar-section-label">OVERVIEW</p>
 
@@ -586,7 +591,6 @@ function DashboardLayout() {
 
                 <p className="sidebar-section-label">COLLABORATION</p>
 
-                {/* Inter-Equipment requesting page placed strictly for Department Head */}
                 {isDepartmentHead && (
                   <NavLink
                     to="/dashboard/sharing/discovery"
@@ -603,20 +607,25 @@ function DashboardLayout() {
                   </NavLink>
                 )}
 
-                {/* Sharing Contracts & Access Requests management - for Institution Admin & Department Head */}
                 <NavLink
                   to="/dashboard/sharing/agreements"
                   className={({ isActive }) =>
                     `sidebar-nav-item ${isActive ? "active" : ""}`
                   }
                   onClick={() => setMobileOpen(false)}
-                  title={isInstitutionAdmin ? "Review & Manage Inter-Institution Access Requests" : "Sharing Agreements & Requests"}
+                  title={
+                    isInstitutionAdmin
+                      ? "Review & Manage Inter-Institution Access Requests"
+                      : "Sharing Agreements & Requests"
+                  }
                 >
                   <span className="nav-icon" aria-hidden="true">
                     <FiFileText size={17} />
                   </span>
                   <span className="nav-text">
-                    {isInstitutionAdmin ? "Sharing Requests & Contracts" : "Sharing Contracts"}
+                    {isInstitutionAdmin
+                      ? "Sharing Requests & Contracts"
+                      : "Sharing Contracts"}
                   </span>
                 </NavLink>
 
@@ -685,9 +694,44 @@ function DashboardLayout() {
                     </NavLink>
                   </>
                 )}
+
+                {/* Reports - Available to all staff roles, including technicians */}
+                <p className="sidebar-section-label">REPORTING</p>
+
+                <NavLink
+                  to="/dashboard/reports"
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="Generate and Export Reports"
+                >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiFileText size={17} />
+                  </span>
+                  <span className="nav-text">Reports</span>
+                </NavLink>
+
+                {/* Billing & Invoices */}
+              {(isLabManager || isDepartmentHead || isInstitutionAdmin) && (
+                <NavLink
+                  to="/dashboard/billing/invoices"
+                  className={({ isActive }) =>
+                    `sidebar-nav-item ${isActive ? "active" : ""}`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                  title="View Billing and Invoices"
+                >
+                  <span className="nav-icon" aria-hidden="true">
+                    <FiFileText size={17} />
+                  </span>
+                  <span className="nav-text">Billing & Invoices</span>
+                </NavLink>
+              )}
+
+                
               </>
             ) : (
-              /* Fallback Generic Roles */
               <>
                 <p className="sidebar-section-label">WORKSPACE</p>
 
@@ -737,7 +781,6 @@ function DashboardLayout() {
           </nav>
         </aside>
 
-        {/* Main Content Body */}
         <main className="dashboard-main" id="main-content">
           <Outlet />
         </main>

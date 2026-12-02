@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthContext, useAuth } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { SearchProvider } from "./context/SearchContext";
+import { listenForForegroundMessages } from "./services/pushNotificationService";
+import { useToast } from "./context/ToastContext";
+import ReportsPage from "./pages/reports/ReportsPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
 import api from "./services/api";
@@ -14,6 +17,7 @@ import OAuthCallbackPage from "./pages/OAuthCallbackPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import AccountSettings from "./pages/profile/AccountSettings";
 import RoleBasedAccess from "./components/RoleBasedAccess";
+import InvoicesPage from "./pages/billing/InvoicesPage";
 
 import StudentEquipmentsPage from "./pages/student/StudentEquipmentsPage";
 import StudentBookingPage from "./pages/student/StudentBookingPage";
@@ -33,6 +37,8 @@ import UtilizationAnalyticsPage from "./pages/analytics/UtilizationAnalyticsPage
 import CrossInstitutionDiscoveryPage from "./pages/sharing/CrossInstitutionDiscoveryPage";
 import SharingAgreementsPage from "./pages/sharing/SharingAgreementsPage";
 import SharingAnalyticsPage from "./pages/sharing/SharingAnalyticsPage";
+import NotificationCenterPage from "./pages/notifications/NotificationcenterPage";
+import NotificationPreferencesPage from "./pages/notifications/NotificationPreferencesPage";  
 
 import StudentDashboard from "./pages/dashboards/StudentDashboard";
 import LabTechnicianDashboard from "./pages/dashboards/LabTechnicianDashboard";
@@ -154,6 +160,44 @@ function RoleDefaultRedirect() {
   }
 }
 
+function ForegroundNotificationListener() {
+  const { user } = useAuth();
+  const { info } = useToast();
+
+  useEffect(() => {
+    if (!user) return;
+
+    let unsubscribe = () => {};
+    let mounted = true;
+
+    listenForForegroundMessages((payload) => {
+      if (!mounted) return;
+
+      const title = payload.notification?.title || "New Notification";
+      const message = payload.notification?.body || "You have a new notification.";
+
+      info(`${title}: ${message}`);
+    })
+      .then((cleanup) => {
+        if (mounted) {
+          unsubscribe = cleanup;
+        } else {
+          cleanup();
+        }
+      })
+      .catch((error) => {
+        console.error("Foreground notification listener failed:", error);
+      });
+
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, [user, info]);
+
+  return null;
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -230,6 +274,40 @@ function AppRoutes() {
               ]}
             >
               <UtilizationAnalyticsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Reports */}
+        <Route
+          path="reports"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_TECHNICIAN",
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+                "SYSTEM_ADMINISTRATOR",
+              ]}
+            >
+              <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Billing and Invoices */}
+        <Route
+          path="billing/invoices"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "LAB_MANAGER",
+                "DEPARTMENT_HEAD",
+                "INSTITUTION_ADMINISTRATOR",
+              ]}
+            >
+              <InvoicesPage />
             </ProtectedRoute>
           }
         />
@@ -472,6 +550,27 @@ function AppRoutes() {
           }
         />
 
+        {/* Notification Preferences */}
+        <Route
+          path="notifications/preferences"
+          element={
+            <ProtectedRoute>
+              <NotificationPreferencesPage />
+            </ProtectedRoute>
+          }
+        />
+
+
+        {/* Notification Center */}
+        <Route
+          path="notifications"
+          element={
+            <ProtectedRoute>
+              <NotificationCenterPage />
+            </ProtectedRoute>
+          }
+        />
+
         {/* Profile & Account Settings Routes */}
         <Route
           path="profile"
@@ -515,6 +614,7 @@ export default function App() {
     <AuthProvider>
       <ToastProvider>
         <SearchProvider>
+          <ForegroundNotificationListener />
           <AppRoutes />
         </SearchProvider>
       </ToastProvider>

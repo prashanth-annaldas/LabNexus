@@ -7,6 +7,9 @@ import com.campus.lab_resource_platform.billing.dto.InvoiceResponse;
 import com.campus.lab_resource_platform.billing.entity.InvoiceStatus;
 import com.campus.lab_resource_platform.billing.service.InvoiceService;
 import com.campus.lab_resource_platform.billing.dto.FinancialSummaryResponse;
+import com.campus.lab_resource_platform.billing.service.InvoicePdfExportService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 
 import jakarta.validation.Valid;
 
@@ -25,10 +28,15 @@ import java.time.Instant;
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
+    private final InvoicePdfExportService invoicePdfExportService;
 
-    public InvoiceController(InvoiceService invoiceService) {
-        this.invoiceService = invoiceService;
-    }
+    public InvoiceController(
+        InvoiceService invoiceService,
+        InvoicePdfExportService invoicePdfExportService) {
+
+    this.invoiceService = invoiceService;
+    this.invoicePdfExportService = invoicePdfExportService;
+}
 
     @PostMapping("/drafts")
     public ResponseEntity<List<InvoiceResponse>> generateDraftInvoices(
@@ -123,5 +131,26 @@ public class InvoiceController {
                 )
         );
     }
+
+    @GetMapping(value = "/{invoiceId}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+public ResponseEntity<byte[]> downloadInvoicePdf(
+        @PathVariable Long invoiceId,
+        Authentication authentication) {
+
+    InvoiceDetailResponse details =
+            invoiceService.getInvoiceDetails(
+                    invoiceId, authentication.getName());
+
+    byte[] pdf = invoicePdfExportService.exportToPdf(details);
+
+    return ResponseEntity.ok()
+            .header(
+                    HttpHeaders.CONTENT_DISPOSITION,
+                    "attachment; filename=\""
+                            + details.getInvoice().getInvoiceNumber()
+                            + ".pdf\"")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdf);
+}
 
 }
