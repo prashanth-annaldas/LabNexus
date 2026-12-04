@@ -155,6 +155,7 @@ public class NotificationEmailService {
     private String inferBookingStatus(String notificationType) {
         return switch (notificationType) {
             case "BOOKING_CREATED" -> "PENDING_APPROVAL";
+            case "BOOKING_APPROVED" -> "APPROVED";
             case "BOOKING_CONFIRMED" -> "CONFIRMED";
             case "BOOKING_REJECTED" -> "REJECTED";
             case "BOOKING_CANCELLED" -> "CANCELLED";

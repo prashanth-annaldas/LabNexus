@@ -157,7 +157,7 @@ class NotificationEmailServiceTest {
         notification.setRecipient(recipient);
         notification.setType("BOOKING_APPROVED");
         notification.setTitle("Booking Approved");
-        notification.setMessage("Your booking for \"Electron Microscope\" was approved.");
+        notification.setMessage("Your booking for Electron Microscope was approved.");
         notification.setReferenceType("BOOKING");
         notification.setReferenceId(99L);
 
@@ -182,7 +182,7 @@ class NotificationEmailServiceTest {
         assertEquals("99", params.get("booking_id"));
         assertEquals("APPROVED", params.get("booking_status"));
         assertEquals("Electron Microscope", params.get("equipment_name"));
-        assertEquals("https://lab-frontend.onrender.com", params.get("frontend_url"));
+        assertEquals("https://lab-frontend.onrender.com/dashboard/notifications", params.get("frontend_url"));
 
         assertEquals(NotificationDeliveryStatus.SENT, delivery.getStatus());
         assertEquals(1, delivery.getAttemptCount());

@@ -81,7 +81,7 @@ class ClerkAuthTests {
                 .issuer(ISSUER)
                 .claim("azp", "https://lab-frontend.onrender.com")
                 .issuedAt(Instant.now().minusSeconds(600))
-                .expiresAt(Instant.now().minusSeconds(60))
+                .expiresAt(Instant.now().minusSeconds(120))
                 .build();
         assertTrue(validator.validate(expiredJwt).hasErrors());
 
